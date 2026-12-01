@@ -1,16 +1,16 @@
-import { Link } from 'react-router-dom';
 import React from 'react';
-import { Popup, Icon, Form, Dropdown, Checkbox, Table } from 'semantic-ui-react';
+import { Link } from 'react-router-dom';
+import { Checkbox, Form, Icon, Popup, Table } from 'semantic-ui-react';
 import { GlobalContext } from '../../../context/globalcontext';
 import { Filter } from '../../../model/game-elements';
 import { PlayerCollection, PlayerCrew } from '../../../model/player';
+import { rewardsFilterPassFail } from '../../../utils/collectionutils';
 import { useStateWithStorage } from '../../../utils/storage';
-import { makeRewards, RewardsGrid } from '../../crewtables/rewards';
+import { RewardsGrid } from '../../crewtables/rewards';
+import { DEFAULT_MOBILE_WIDTH } from '../../hovering/hoverstat';
 import { ITableConfigRow, SearchableTable } from '../../searchabletable';
 import { CollectionsContext } from '../context';
 import { RewardFilter } from '../rewardfilter';
-import { DEFAULT_MOBILE_WIDTH } from '../../hovering/hoverstat';
-import { compareRewards, rewardsFilterPassFail } from '../../../utils/collectionutils';
 
 export interface ProgressTableProps {
 	playerCollections: PlayerCollection[];
