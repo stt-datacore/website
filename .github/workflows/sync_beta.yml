@@ -29,8 +29,7 @@ jobs:
                 token: ${{ secrets.GITHUB_TOKEN }}
                 path: website
 
-            - name: Merge into Dev
-
+            - name: Merge into Beta
               uses: devmasx/merge-branch@master
               env:
                 BUNDLE_GEMFILE: /action/Gemfile
