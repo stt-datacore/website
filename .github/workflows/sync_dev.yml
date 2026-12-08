@@ -30,7 +30,6 @@ jobs:
                 path: website
 
             - name: Merge into Dev
-
               uses: devmasx/merge-branch@master
               env:
                 BUNDLE_GEMFILE: /action/Gemfile
