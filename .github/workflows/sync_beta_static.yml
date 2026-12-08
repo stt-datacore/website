@@ -23,7 +23,7 @@ jobs:
 
         steps:
             - name: Website - Checkout
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
               with:
                 repository: stt-datacore/website
                 token: ${{ secrets.GITHUB_TOKEN }}
