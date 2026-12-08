@@ -7,16 +7,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
 
       - name: Run cypress tests
         env:
-          REACT_DATACORE_URL: https://datacore.app/
-          REACT_ASSETS_URL: https://assets.datacore.app/
+          VITE_DATACORE_URL: https://datacore.app/
+          VITE_ASSETS_URL: https://assets.datacore.app/
         uses: cypress-io/github-action@v7
         with:
           install-command: yarn install
@@ -30,13 +30,13 @@ jobs:
       # thus we store screenshots only on failures
       # Alternative: create and commit an empty cypress/screenshots folder
       # to always have something to upload
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: cypress-screenshots
           path: cypress/screenshots
       # Test run video was always captured, so this action uses "always()" condition
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: cypress-videos
