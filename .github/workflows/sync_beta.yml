@@ -17,13 +17,13 @@ jobs:
         #   (github.event.pull_request.draft == false &&
         #   github.event.pull_request.mergeable == true &&
         #   github.event.pull_request.head.repo.fork == false &&
-        #   contains(github.event.pull_request.labels.*.name, 'dev-'))
+        #   contains(github.event.pull_request.labels.*.name, 'beta-'))
         if: |
           github.ref_name == 'master'
 
         steps:
             - name: Website - Checkout
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
               with:
                 repository: stt-datacore/website
                 token: ${{ secrets.GITHUB_TOKEN }}
@@ -37,4 +37,3 @@ jobs:
                 type: now
                 target_branch: beta
                 github_token: ${{ secrets.GITHUB_TOKEN }}
-

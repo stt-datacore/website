@@ -20,7 +20,7 @@ jobs:
         uses: cypress-io/github-action@v7
         with:
           install-command: yarn install
-          wait-on: 'http://localhost:8881/'
+          wait-on: 'http://127.0.0.1:8881/'
           wait-on-timeout: 240
           start: npm run develop
 
