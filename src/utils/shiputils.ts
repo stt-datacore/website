@@ -553,7 +553,7 @@ export function getShipsInUse(playerContext: PlayerContextData): ShipInUse[] {
 		}
 	});
 
-	playerContext.playerData.player.character.fbb_difficulties?.forEach((fbb) => {
+	playerContext?.ephemeral?.fleetBossBattlesRoot?.statuses.forEach((fbb) => {
 		if (!fbb.setup) return;
 		let id = fbb.setup?.ship_id;
 		if (!id) return;
@@ -566,7 +566,8 @@ export function getShipsInUse(playerContext: PlayerContextData): ShipInUse[] {
 				results.push({
 					ship,
 					battle_mode,
-					rarity: fbb.id
+					rarity: fbb.difficulty_id,
+					boss: fbb.boss_ship.ship_name
 				});
 			}
 		}

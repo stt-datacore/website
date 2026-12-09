@@ -350,7 +350,7 @@ export const ShipTable = (props: ShipTableProps) => {
 		if (usages?.length) {
 			for (let usage of usages) {
 				if (usage.battle_mode.startsWith('fbb')) {
-					texts.push(<a onClick={() => navigate(`/ship/${ship.symbol}/${usage.battle_mode}/${usage.rarity}`)} style={{ color: CONFIG.RARITIES[usage.rarity - 1].color, cursor: 'pointer' }}>{`${t(`ship.fbb`)} ${usage.rarity}*`}</a>);
+					texts.push(<a onClick={() => navigate(`/ship/${ship.symbol}/${usage.battle_mode}/${usage.rarity}`)} style={{ color: CONFIG.RARITIES[usage.rarity - 1].color, cursor: 'pointer' }}>{`${usage.boss || t(`ship.fbb`)} ${usage.rarity}*`}</a>);
 				}
 				else if (usage.battle_mode === 'pvp') {
 					texts.push(<a onClick={() => navigate(`/ship/${ship.symbol}/${usage.battle_mode}/${usage.rarity}`)} style={{ color: CONFIG.RARITIES[usage.rarity].color, cursor: 'pointer' }}>{`${t('ship.pvp')}: ${t(`ship.pvp_divisions.${usage.pvp_division}`)}`}</a>);
@@ -400,7 +400,8 @@ export const ShipTable = (props: ShipTableProps) => {
 						display: 'grid',
 						gridTemplateColumns: '60px auto',
 						gridTemplateAreas: `'icon stats' 'icon description' 'icon usages'`,
-						gridGap: '1px'
+						gridGap: '1px',
+						minWidth: '230px'
 					}}
 				>
 					<div style={{ gridArea: 'icon', cursor: "pointer" }} onClick={(e) => navToShip(ship)}>
