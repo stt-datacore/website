@@ -14,6 +14,11 @@ export interface BossConfig {
 	battle_start_restricted_by_rank: boolean
 }
 
+export interface BossSetup {
+	ship_id: number;
+	slots: number[];
+}
+
 export interface Status {
 	desc_id: number
 	symbol: string
@@ -33,6 +38,7 @@ export interface Status {
 	combo?: Combo
 	creator_character?: CreatorCharacter
 	blocked_by_another_boss?: boolean
+	setup?: BossSetup;
 }
 
 export interface BossShip extends Ship {
