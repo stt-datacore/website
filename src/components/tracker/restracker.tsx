@@ -29,7 +29,7 @@ export const ResourceTracker = () => {
     const { playerData } = globalContext.player;
     const trackerContext = React.useContext(EnergyLogContext);
     const dbid = playerData?.player.dbid ?? 0;
-    const { enabled, setEnabled, log, clearLog, setLog, remoteEnabled, setRemoteEnabled, updateRemote, searchRemote } = trackerContext;
+    const { enabled, setEnabled, log, clearLog, setLog, remoteEnabled, setRemoteEnabled, updateRemote, searchRemote, energyUpdating } = trackerContext;
 
     const [startDate, setStartDate] = useStateWithStorage<Date | undefined>(`${dbid}/resource_tracker/start_date`, undefined);
     const [endDate, setEndDate] = useStateWithStorage<Date | undefined>(`${dbid}/resource_tracker/end_date`, undefined);
@@ -252,6 +252,7 @@ export const ResourceTracker = () => {
                     />
 
                     <Popup
+                        disabled={energyUpdating}
                         openOnTriggerMouseEnter={true}
                         openOnTriggerClick={false}
                         openOnTriggerFocus={true}
@@ -592,7 +593,7 @@ export const ResourceTracker = () => {
     }
 
     function exportResourceLog(clipboard?: boolean, all?: boolean) {
-        let text = '';
+        let text: string;
         if (all) {
             text = JSON.stringify(log, null, 4);
         }
@@ -616,7 +617,7 @@ export const ResourceTracker = () => {
         if (files?.length === 1) {
             files[0].text().then((txt) => {
                 let datain = JSON.parse(txt) as any;
-                let inlog = [] as EnergyLogEntry[];
+                let inlog: EnergyLogEntry[];
                 if (Array.isArray(datain)) inlog = datain;
                 else inlog = datain[dbid];
                 inlog ??= [];
@@ -649,11 +650,12 @@ export const ResourceTracker = () => {
     }
 
     function generateHonorDates() {
+        const year = (new Date()).getFullYear();
         const honorDates = [
-            new Date('March 16'),
-            new Date('June 16'),
-            new Date('September 16'),
-            new Date('December 16'),
+            new Date(`16-03-${year}`),
+            new Date(`16-06-${year}`),
+            new Date(`16-09-${year}`),
+            new Date(`16-12-${year}`),
         ]
         let n = new Date();
         for (let d of honorDates) {

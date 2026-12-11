@@ -16,6 +16,7 @@ export const EnergyLogContextProvider = (props: IEnergyLogContextProvider) => {
     const [energyLogEnabled, setEnergyLogEnabled] = useStateWithStorage(`energy_log_enabled`, {} as EnergyEnabledType, { rememberForever: true });
     const [remoteLogEnabled, setRemoteLogEnabled] = useStateWithStorage(`energy_log_remote_enabled`, {} as EnergyEnabledType, { rememberForever: true });
     const [energyUpdated, setEnergyUpdated] = React.useState(false);
+    const [energyUpdating, setEnergyUpdating] = React.useState(false);
 
     const { children } = props;
 
@@ -41,6 +42,7 @@ export const EnergyLogContextProvider = (props: IEnergyLogContextProvider) => {
         searchRemote,
         updateRemote,
         energyUpdated,
+        energyUpdating,
         setEnergyUpdated
     };
 
@@ -179,6 +181,9 @@ export const EnergyLogContextProvider = (props: IEnergyLogContextProvider) => {
         if (endDate) {
             url += `&endDate=${endDate.toLocaleDateString()}`;
         }
+
+        setEnergyUpdating(true);
+
         return fetch(url)
             .then((res) => res.json())
             .then((data) => {
@@ -211,6 +216,9 @@ export const EnergyLogContextProvider = (props: IEnergyLogContextProvider) => {
                 console.log(e);
                 return undefined;
             })
+            .finally(() => {
+                setEnergyUpdating(false);
+            });
     }
 
     async function logToRemote(entry: EnergyLogEntry) {

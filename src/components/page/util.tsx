@@ -58,6 +58,7 @@ export interface IEnergyLogContext {
     updateRemote: (entries: EnergyLogEntry[]) => Promise<any>;
     searchRemote: (startDate?: Date, endDate?: Date) => Promise<EnergyLogEntry[] | undefined>
     energyUpdated: boolean,
+    energyUpdating: boolean,
     setEnergyUpdated: (value: boolean) => void;
 }
 
@@ -73,6 +74,7 @@ const energyLogDefaults = {
     searchRemote: (() => false) as any,
     energyUpdated: false,
     setEnergyUpdated: () => false,
+    energyUpdating: false
 } as IEnergyLogContext;
 
 export const EnergyLogContext = React.createContext(energyLogDefaults);
@@ -294,7 +296,8 @@ export function parsePermalink(value: string): string[][] | undefined {
         let opt = JSON.parse(rev);
         if ("length" in opt && opt.length && "length" in opt[0]) return opt;
     }
-    catch {
+    catch (e: any) {
+        console.error(e);
     }
     return undefined;
 }
