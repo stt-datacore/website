@@ -1959,7 +1959,7 @@
             "table_description": "Listen Sie Ihre Ressourcen mit den Unterschieden und Durchschnittswerten auf."
         },
         "select_view": "Ansicht auswählen",
-        "start_date_hint": "Wenn Sie kein Startdatum für die Remote-Suche angeben, werden standardmäßig Daten der letzten 365 Tage zurückgegeben.",
+        "start_date_hint": "Wenn Sie kein Startdatum für die Remote-Suche angeben, werden standardmäßig Daten der letzten 90 Tage zurückgegeben.",
         "title": "Ressourcenverfolgung",
         "view": {
             "by_resource": "Nach Ressource",

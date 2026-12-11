@@ -1961,7 +1961,7 @@
             "table_description": "List your resources with differences and averages."
         },
         "select_view": "Select view",
-        "start_date_hint": "If you do not specify a start date for remote searches, 365 days worth of data is returned, by default.",
+        "start_date_hint": "If you do not specify a start date for remote searches, 90 days worth of data is returned, by default.",
         "title": "Resource Tracker",
         "view": {
             "by_resource": "By resource",

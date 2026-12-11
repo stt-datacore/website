@@ -1969,7 +1969,7 @@
             "table_description": "Enumere sus recursos indicando las diferencias y los promedios."
         },
         "select_view": "Seleccionar vista",
-        "start_date_hint": "Si no especifica una fecha de inicio para las búsquedas remotas, por defecto se devuelven los datos correspondientes a los últimos 365 días.",
+        "start_date_hint": "Si no especifica una fecha de inicio para las búsquedas remotas, por defecto se devuelven los datos correspondientes a los últimos 90 días.",
         "title": "Rastreador de recursos",
         "view": {
             "by_resource": "Por recurso",
