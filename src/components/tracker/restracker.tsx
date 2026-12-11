@@ -652,10 +652,10 @@ export const ResourceTracker = () => {
     function generateHonorDates() {
         const year = (new Date()).getFullYear();
         const honorDates = [
-            new Date(`16-03-${year}`),
-            new Date(`16-06-${year}`),
-            new Date(`16-09-${year}`),
-            new Date(`16-12-${year}`),
+            new Date(`15-03-${year}`),
+            new Date(`15-06-${year}`),
+            new Date(`15-09-${year}`),
+            new Date(`15-12-${year}`),
         ]
         let n = new Date();
         for (let d of honorDates) {
