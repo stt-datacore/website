@@ -336,7 +336,7 @@ const CollectionOptimizer = {
                 let r = 0;
 
                 if (mapFilter?.rewardFilter?.length) {
-                    r = compareRewards(mapFilter, [acol], [bcol], short);
+                    r = compareRewards(mapFilter, [acol], [bcol], short, short);
                     if (r) return r;
                 }
 
@@ -678,7 +678,7 @@ const CollectionOptimizer = {
                             ) ?? []) as PlayerCollection[];
 
                             if (acol && bcol) {
-                                return compareRewards(mapFilter, acol, bcol, short);
+                                return compareRewards(mapFilter, acol, bcol, short, short);
                             } else if (acol) {
                                 return -1;
                             } else if (bcol) {
@@ -716,7 +716,7 @@ const CollectionOptimizer = {
                                 ?.filter((c) => c) ?? []) as PlayerCollection[][];
 
                             col?.sort((a, b) => {
-                                return compareRewards(mapFilter, a, b, short);
+                                return compareRewards(mapFilter, a, b, short, short);
                             });
 
                             if (col?.length) {

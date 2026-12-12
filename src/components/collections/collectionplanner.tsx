@@ -145,7 +145,7 @@ const CollectionsUI = (props: CollectionsUIProps) => {
 	const playerCollections = React.useMemo(() => {
 		const playerCollections: PlayerCollection[] = tempcol?.filter((col) => {
 			if (hardFilter && mapFilter?.rewardFilter) {
-				return rewardsFilterPassFail(mapFilter, [col], short);
+				return rewardsFilterPassFail(mapFilter, [col], short, true);
 			}
 			else {
 				return true;

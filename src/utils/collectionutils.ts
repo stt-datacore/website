@@ -62,11 +62,29 @@ export function checkMilestoneRewardFilter(milestone: Milestone, filters: string
     return result;
 }
 
-export function checkRewardFilter(collection: PlayerCollection, filters: string[]) {
+export function getRemainingMilestones(collection: PlayerCollection) {
+    if (collection.milestones) {
+        let fi = collection.milestones.findIndex(col => col.goal === collection.milestone.goal);
+        if (fi >= 0) {
+            return collection.milestones.filter((mi, idx) => idx >= fi);
+        }
+    }
+    return [collection.milestone];
+}
+
+export function checkRewardFilter(collection: PlayerCollection, filters: string[], allTiers?: boolean) {
+    if (allTiers && collection.milestones) {
+        let mst = getRemainingMilestones(collection);
+        let bor = false;
+        for(let milestone of mst) {
+            bor ||= checkMilestoneRewardFilter(milestone, filters);
+        }
+        return bor;
+    }
     return checkMilestoneRewardFilter(collection.milestone, filters);
 }
 
-export function compareRewards(mapFilter: CollectionFilterOptions, colGroup1: PlayerCollection[], colGroup2: PlayerCollection[], short?: boolean): number {
+export function compareRewards(mapFilter: CollectionFilterOptions, colGroup1: PlayerCollection[], colGroup2: PlayerCollection[], short?: boolean, allTiers?: boolean): number {
     if (!mapFilter?.rewardFilter) return 0;
 
     let ayes = 0;
@@ -75,20 +93,33 @@ export function compareRewards(mapFilter: CollectionFilterOptions, colGroup1: Pl
     if (short) {
         for (let col1 of colGroup1) {
             if (!col1) continue;
-            ayes += checkRewardFilter(col1, mapFilter.rewardFilter) ? 1 : 0;
+            ayes += checkRewardFilter(col1, mapFilter.rewardFilter, allTiers) ? 1 : 0;
         }
 
         for (let col2 of colGroup2) {
             if (!col2) continue;
-            byes += checkRewardFilter(col2, mapFilter.rewardFilter) ? 1 : 0;
+            byes += checkRewardFilter(col2, mapFilter.rewardFilter, allTiers) ? 1 : 0;
         }
     }
     else {
-        let afilter = getCollectionRewards(colGroup1)?.filter(r => mapFilter.rewardFilter?.includes(r.symbol ?? ''));
-        let bfilter = getCollectionRewards(colGroup2)?.filter(r => mapFilter.rewardFilter?.includes(r.symbol ?? ''));
+        if (allTiers) {
+            let ams = colGroup1.map(cg => getRemainingMilestones(cg)).map(mi => getMilestoneRewards(mi)).flat();
+            let bms = colGroup2.map(cg => getRemainingMilestones(cg)).map(mi => getMilestoneRewards(mi)).flat();
+            let afilter = ams?.filter(r => mapFilter.rewardFilter?.includes(r.symbol ?? ''));
+            let bfilter = bms?.filter(r => mapFilter.rewardFilter?.includes(r.symbol ?? ''));
 
-        ayes = afilter?.length ?? 0;
-        byes = bfilter?.length ?? 0;
+            ayes = afilter?.length ?? 0;
+            byes = bfilter?.length ?? 0;
+        }
+        else {
+            let afilter = getCollectionRewards(colGroup1)?.filter(r => mapFilter.rewardFilter?.includes(r.symbol ?? ''));
+            let bfilter = getCollectionRewards(colGroup2)?.filter(r => mapFilter.rewardFilter?.includes(r.symbol ?? ''));
+
+            ayes = afilter?.length ?? 0;
+            byes = bfilter?.length ?? 0;
+
+        }
+
     }
 
     let r = byes - ayes;
@@ -330,8 +361,7 @@ export const getOptCrew = (col: CollectionCombo, costMode: 'normal' | 'sale', se
         crewmap = col.combinedUnique;
         crewmap = findOptCombo(col, combo)?.crew.map(ncrew => crewmap.find(cr => cr.symbol === ncrew) as PlayerCrew) as PlayerCrew[];
 
-        let max = cols.map(c => c.collection.needed ?? 0).reduce((p, n) => p + n, 0);
-        max = col.collection.needed ?? 0;
+        let max = col.collection.needed ?? 0;
 
         if (crewmap.length < max) {
             let leftover = col.combinedUnique.filter(fc => !crewmap.some(cm => cm.symbol === fc.symbol));
