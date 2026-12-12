@@ -29,7 +29,7 @@ export const ResourceTracker = () => {
     const { playerData } = globalContext.player;
     const trackerContext = React.useContext(EnergyLogContext);
     const dbid = playerData?.player.dbid ?? 0;
-    const { enabled, setEnabled, log, clearLog, setLog, remoteEnabled, setRemoteEnabled, updateRemote, searchRemote } = trackerContext;
+    const { enabled, setEnabled, log, clearLog, setLog, remoteEnabled, setRemoteEnabled, updateRemote, searchRemote, energyUpdating } = trackerContext;
 
     const [startDate, setStartDate] = useStateWithStorage<Date | undefined>(`${dbid}/resource_tracker/start_date`, undefined);
     const [endDate, setEndDate] = useStateWithStorage<Date | undefined>(`${dbid}/resource_tracker/end_date`, undefined);
@@ -149,6 +149,11 @@ export const ResourceTracker = () => {
             title: t('resource_tracker.columns.average_difference')
         },
         {
+            column: 'moving_average_difference',
+            width: 1,
+            title: t('resource_tracker.columns.moving_average_difference')
+        },
+        {
             column: 'total_difference',
             width: 1,
             title: t('resource_tracker.columns.total_difference')
@@ -173,7 +178,7 @@ export const ResourceTracker = () => {
         if (!!saleData?.honor_sale || !enabled || (!finalDaily && !finalWeekly) || (!resourceFilter.includes('honor') && resourceFilter.length) || !stats?.length) return <></>;
         let i = stats.findLastIndex(f => f.resource === 'honor');
         if (i === -1) return <></>;
-        let h = Math.round(stats[i].average_difference);
+        let h = Math.round(stats[i].moving_average_difference);
 
         if (h <= 0) {
             return (
@@ -247,6 +252,7 @@ export const ResourceTracker = () => {
                     />
 
                     <Popup
+                        disabled={energyUpdating}
                         openOnTriggerMouseEnter={true}
                         openOnTriggerClick={false}
                         openOnTriggerFocus={true}
@@ -391,6 +397,9 @@ export const ResourceTracker = () => {
                     {Math.round(row.average_difference).toLocaleString()}
                 </Table.Cell>
                 <Table.Cell>
+                    {Math.round(row.moving_average_difference).toLocaleString()}
+                </Table.Cell>
+                <Table.Cell>
                     {Math.round(row.total_difference).toLocaleString()}<br /><span style={pctstyle}>{(100 * row.total_change_pct).toFixed(1)}%</span>
                 </Table.Cell>
             </Table.Row>
@@ -468,6 +477,7 @@ export const ResourceTracker = () => {
                         average_difference: 0,
                         total_difference: 0,
                         moving_average: 0,
+                        moving_average_difference: 0,
                         amount_pct: 0,
                         change_pct: 0,
                         total_change_pct: 0
@@ -539,6 +549,12 @@ export const ResourceTracker = () => {
                     const stat = rstats[i];
                     let diffs = rstats.map(stat => stat.difference);
                     stat.average_difference = diffs.slice(0, i + 1).reduce((p, n) => p + n, 0) / (i + 1);
+                    if (i === 0) {
+                        stat.moving_average_difference = stat.average_difference;
+                    }
+                    else {
+                        stat.moving_average_difference = (rstats[i].difference + rstats[i - 1].difference) / 2;
+                    }
                     if (!high[stat.resource]) continue;
                     stat.amount_pct = stat.amount / (low[stat.resource] || 1);
                     if (!stat.amount || stat.amount === low[stat.resource] || i == 0) continue;
@@ -577,7 +593,7 @@ export const ResourceTracker = () => {
     }
 
     function exportResourceLog(clipboard?: boolean, all?: boolean) {
-        let text = '';
+        let text: string;
         if (all) {
             text = JSON.stringify(log, null, 4);
         }
@@ -601,7 +617,7 @@ export const ResourceTracker = () => {
         if (files?.length === 1) {
             files[0].text().then((txt) => {
                 let datain = JSON.parse(txt) as any;
-                let inlog = [] as EnergyLogEntry[];
+                let inlog: EnergyLogEntry[];
                 if (Array.isArray(datain)) inlog = datain;
                 else inlog = datain[dbid];
                 inlog ??= [];
@@ -634,11 +650,12 @@ export const ResourceTracker = () => {
     }
 
     function generateHonorDates() {
+        const year = (new Date()).getFullYear();
         const honorDates = [
-            new Date('March 16'),
-            new Date('June 16'),
-            new Date('September 16'),
-            new Date('December 16'),
+            new Date(`15-03-${year}`),
+            new Date(`15-06-${year}`),
+            new Date(`15-09-${year}`),
+            new Date(`15-12-${year}`),
         ]
         let n = new Date();
         for (let d of honorDates) {
