@@ -1341,7 +1341,7 @@ export function getShortNameFromTrait(trait: string, crewGroup: CrewMember[] | C
 	}
 }
 
-export const crewVariantIgnore = ['sam_lavelle_crew', 'jack_crusher_crew'];
+export const crewVariantIgnore = ['sam_lavelle_crew', 'jack_crusher_crew', 'jack_commander_crew'];
 
 export function getVariantTraits(subject: PlayerCrew | CrewMember | string[]): string[] {
 	const ignore = [
@@ -1353,8 +1353,8 @@ export function getVariantTraits(subject: PlayerCrew | CrewMember | string[]): s
 	];
 	const ignoreRe = [
 		/^exclusive_/,		/* exclusive_ crew, e.g. bridge, collection, fusion, gauntlet, honorhall, voyage */
-		/^[a-z]{3}\d{4}$/,	/* mega crew, e.g. feb2023 and apr2023 */
-		/^[a-z]{4}\d{4}$/	/* mega crew, e.g. june2024 and july2024 */
+		/^[a-z]{3}20\d{2}$/,	/* mega crew, e.g. feb2023 and apr2023 */
+		/^[a-z]{4}20\d{2}$/	/* mega crew, e.g. june2024 and july2024 */
 	];
 	const variantTraits = [] as string[];
 
