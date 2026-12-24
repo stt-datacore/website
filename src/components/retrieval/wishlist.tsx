@@ -186,7 +186,7 @@ export const WishlistManager = (props: WishlistManagerProps) => {
 	}
 
 	function crewMatchesRetrievableFilter(crew: IRosterCrew): boolean {
-		if (filters.retrievable === 'retrievable') return crew.retrievable === RetrievableState.Viable;
+		if (filters.retrievable === 'retrievable') return crew.retrievable === RetrievableState.Viable || crew.retrievable === RetrievableState.Expiring;
 		if (filters.retrievable === 'expiring') return crew.retrievable === RetrievableState.Expiring;
 		return true;
 	}
