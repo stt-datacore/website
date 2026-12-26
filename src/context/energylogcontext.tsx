@@ -16,6 +16,7 @@ export const EnergyLogContextProvider = (props: IEnergyLogContextProvider) => {
     const [energyLogEnabled, setEnergyLogEnabled] = useStateWithStorage(`energy_log_enabled`, {} as EnergyEnabledType, { rememberForever: true });
     const [remoteLogEnabled, setRemoteLogEnabled] = useStateWithStorage(`energy_log_remote_enabled`, {} as EnergyEnabledType, { rememberForever: true });
     const [energyUpdated, setEnergyUpdated] = React.useState(false);
+    const [energyUpdating, setEnergyUpdating] = React.useState(false);
 
     const { children } = props;
 
@@ -41,6 +42,7 @@ export const EnergyLogContextProvider = (props: IEnergyLogContextProvider) => {
         searchRemote,
         updateRemote,
         energyUpdated,
+        energyUpdating,
         setEnergyUpdated
     };
 
@@ -92,7 +94,7 @@ export const EnergyLogContextProvider = (props: IEnergyLogContextProvider) => {
                 chrons,
                 ism,
                 quantum,
-            } as TrackedEnergy;
+            } as any as TrackedEnergy;
 
             const elognew = energyLog ? { ...energyLog } : {};
             elognew[dbid] ??= [];
@@ -172,13 +174,16 @@ export const EnergyLogContextProvider = (props: IEnergyLogContextProvider) => {
     async function searchRemote(startDate?: Date, endDate?: Date) {
         if (!playerData) return undefined;
         const dbid = playerData.player.dbid;
-        let url = `${process.env.GATSBY_DATACORE_URL}api/playerResources?dbid=${dbid}`;
+        let url = `${process.env.VITE_DATACORE_URL}api/playerResources?dbid=${dbid}`;
         if (startDate) {
             url += `&startDate=${startDate.toLocaleDateString()}`;
         }
         if (endDate) {
             url += `&endDate=${endDate.toLocaleDateString()}`;
         }
+
+        setEnergyUpdating(true);
+
         return fetch(url)
             .then((res) => res.json())
             .then((data) => {
@@ -211,12 +216,15 @@ export const EnergyLogContextProvider = (props: IEnergyLogContextProvider) => {
                 console.log(e);
                 return undefined;
             })
+            .finally(() => {
+                setEnergyUpdating(false);
+            });
     }
 
     async function logToRemote(entry: EnergyLogEntry) {
         if (!playerData) return false;
         let dbid = playerData.player.dbid;
-        let url = `${process.env.GATSBY_DATACORE_URL}api/playerResources`;
+        let url = `${process.env.VITE_DATACORE_URL}api/playerResources`;
         let postBody = {
             resources: entry.energy,
             timestamp: entry.timestamp,
@@ -239,7 +247,7 @@ export const EnergyLogContextProvider = (props: IEnergyLogContextProvider) => {
     async function updateRemote(entries: EnergyLogEntry[]) {
         if (!playerData) return false;
         let dbid = playerData.player.dbid;
-        let url = `${process.env.GATSBY_DATACORE_URL}api/playerResourcesBatch`;
+        let url = `${process.env.VITE_DATACORE_URL}api/playerResourcesBatch`;
         let resources = entries.filter(e => !e.remote && !!e.energy).map((e) => ({ ...e, dbid })) as RemoteEnergyLogEntry[];
         if (!resources?.length) return { "result": "ok" };
         let postBody = {
@@ -263,7 +271,7 @@ export const EnergyLogContextProvider = (props: IEnergyLogContextProvider) => {
     async function clearRemote() {
         if (!playerData) return false;
         let dbid = playerData.player.dbid;
-        let url = `${process.env.GATSBY_DATACORE_URL}api/clearPlayerResources`;
+        let url = `${process.env.VITE_DATACORE_URL}api/clearPlayerResources`;
         let postBody = { dbid };
          return fetch(url, {
             method: "POST",

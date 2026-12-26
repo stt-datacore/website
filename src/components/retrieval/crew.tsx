@@ -49,7 +49,7 @@ export const RetrievalCrew = () => {
 		const cast = Object.values(maincast).flat();
 		const filtered = rosterCrew.filter(c =>
 			retrievableFilter === '' ||
-			(retrievableFilter === 'retrievable' && c.retrievable === RetrievableState.Viable) ||
+			(retrievableFilter === 'retrievable' && [RetrievableState.Viable, RetrievableState.Expiring].includes(c.retrievable)) ||
 			(retrievableFilter === 'expiring' && c.retrievable === RetrievableState.Expiring) ||
 			(retrievableFilter === 'actionable' &&
 				(c.actionable === ActionableState.Now || c.actionable === ActionableState.PostTailor))
@@ -165,7 +165,7 @@ export const RetrievalCrew = () => {
 							/>
 							{ownedFilter === 'wishlist' && (
 								<Form.Field>
-									<Button	/* Manage Wishlist... */
+									<Button	/* Manage Wishlist...*/
 										onClick={() => setShowWishlistModal(true)}
 									>
 										{t('retrieval.wishlist.manage_ellipses')}

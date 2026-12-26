@@ -100,6 +100,8 @@ export interface ReferenceShip extends ShipBonus {
   passive_status: number
   levels: ShipLevel[];
   ranks: ShipScores;
+
+  series?: string;
   obtained?: string;
   date_added?: Date;
   obtained_metadata?: {
@@ -156,6 +158,10 @@ export interface Ship extends ShipBonus {
   ranks?: ShipScores;
   predefined?: boolean;
   dps?: number;
+
+  preview?: boolean;
+  published_date?: Date;
+  series?: string;
   obtained?: string;
   date_added?: Date;
   obtained_metadata?: {
@@ -242,6 +248,7 @@ export interface ShipInUse {
     pvp_division?: PvpDivision;
     ship: Ship;
     rarity: number;
+    boss?: string;
 }
 
 export type ShipRankingMethod = 'standard' | 'min' | 'max' | 'delta_t' | 'early_boom' | 'lean_in' | 'lean_over' | 'lean_out';
