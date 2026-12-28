@@ -181,6 +181,13 @@
             "date": "2026-05-13T16:00:00Z",
             "class": "info",
             "icon": "info"
+        },
+        {
+            "file": "20261226.md",
+            "title": "DataCore v4.0.0",
+            "date": "2026-12-26T16:00:00Z",
+            "class": "info",
+            "icon": "info"
         }
     ],
     "pages": [

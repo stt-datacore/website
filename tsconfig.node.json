@@ -3,7 +3,6 @@
         "types": ["node"],
         "target": "ESNext",
         "module": "CommonJS",
-        "moduleResolution": "Node",
         "outDir": "./build",
         "strict": true,
         "sourceMap": true,
@@ -11,9 +10,8 @@
         "noImplicitAny": false,
         "skipLibCheck": true,
         "jsx": "react-jsx",
-        "baseUrl": ".",
         "paths": {
-            "*": ["node_modules/*"]
+            "*": ["./node_modules/*"]
         }
     },
     "include": ["scripts/**/*.ts"],

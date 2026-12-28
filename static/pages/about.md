@@ -1,27 +1,28 @@
 ---
 title: "About"
 hide_in_other: true
+date: 2026-05-18T16:00:00Z
 ---
 
-## DataCore v3.2
+## DataCore v4.0.0
 
-DataCore is a companion resource to Tilting Point's [Star Trek Timelines](https://www.tiltingpoint.com/games/star-trek-timelines/) game. It's designed as a compendium of data, statistics and assets, both extracted from the game as well as user generated.
+DataCore is a companion site for Tilting Point's [Star Trek Timelines](https://www.tiltingpoint.com/games/star-trek-timelines/). It brings together game data, statistics and community-written guides to help you compare crew, plan voyages and manage your roster.
 
-The website pages are assembled using the [Gatsby](https://www.gatsbyjs.org/) static site generator, from source material in the project's [GitHub repo](https://github.com/stt-datacore/).
+[DataScore](https://github.com/stt-datacore/datascore) is DataCore's primary crew rating system. It calculates ratings from game data so you can compare crew using the same criteria across your roster.
 
 > The game already has a wiki! Why does this project exist?
 
-The wiki is entirely user-generated, which means it is susceptible to human error. This website is a "structured CMS"; some of the data is fully structured and exported from the game (meaning it's trusted to be complete and accurate), while other data (such as help pages, BigBook entries, etc.) are edited and contributed by users. This structure allows easy, partially automated updates, and opens the door for more consumption scenarios (style the data into any format we want, such as spreadsheets, documents, Discord bot-consumable endpoints, etc.)
+The wiki is a great place to read about the game. When you import your raw game data into DataCore, its interactive tools work with your own crew and inventory. For example, you can calculate the best voyage crew from your roster or see which items you still need to equip a crew member.
+
+Nearly every step from extracting game data to publishing updates is automated. Keeping the data in a structured format also makes it easy to reuse in spreadsheets, Discord bots and other community projects. Contributors write guides and help pages, develop tools and maintain the [project on GitHub](https://github.com/stt-datacore/).
+
+DataCore v4.0 is built with [React](https://react.dev/), [TypeScript](https://www.typescriptlang.org/) and [Vite](https://vite.dev/).
 
 ### Contact
 
 The easiest way to get in touch is by opening [issues on GitHub](https://github.com/stt-datacore/) in the appropriate repository. You can also join our [development Discord](https://discord.gg/2SY8W7Aeme), ask about a maintainer on the [STT Discord server](https://discord.gg/8Du7ZtJ), or e-mail us: admin@datacore.app .
 
 ### Licensing
-
-This project is built with [Gatsby](https://www.gatsbyjs.org/), [React](https://reactjs.org/) and a lot of hard work.
-
-It follows the [JAMstack architecture](https://jamstack.org) by using Git as a single source of truth.
 
 Assets and some textual elements like names and descriptions are owned by Tilting Point or their licensors. This project is not associated with nor endorsed by Tilting Point.
 
