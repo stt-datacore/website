@@ -399,7 +399,12 @@ const rankLinker = (navigate: NavigateFunction, roster: boolean, rank: number, s
 	});
 	const url = params !== '' ? baseUrl + '?' + params : baseUrl;
 	return (
-		<Link to={url} onClick={(event) => clickLink(event)}>{rank}</Link>
+		<Link
+			to={url}
+			//onClick={(event) => clickLink(event)}
+		>
+			{rank}
+		</Link>
 	);
 
 	// On left clicks, use state instead of URL params because it's a little faster and cleaner
