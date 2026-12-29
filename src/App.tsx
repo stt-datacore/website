@@ -81,7 +81,7 @@ function App() {
                       <Route index path="/" element={<IndexPage location={window.location} />} />
                       <Route path="/achievements" element={<OtherPage />} />
                       <Route path="/announcements" element={<Announcements announcements={announcements} />} />
-                      <Route path="/behold" element={<BeholdsPage location={`${window.location}`} />} />
+                      <Route path="/behold" element={<BeholdsPage location={window.location} />} />
                       <Route path="/bridgecrew" element={<BridgeCrewPage />} />
                       <Route path="/charts" element={<ChartsPage />} />
                       <Route path="/cite-opt" element={<CiteOptimizerPage />} />
