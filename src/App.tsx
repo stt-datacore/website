@@ -78,7 +78,7 @@ function App() {
                 <React.Fragment>
                   <Suspense fallback={<RootSpin />}>
                     <Routes>
-                      <Route index path="/" element={<IndexPage location={`${window.location}`} />} />
+                      <Route index path="/" element={<IndexPage location={window.location} />} />
                       <Route path="/achievements" element={<OtherPage />} />
                       <Route path="/announcements" element={<Announcements announcements={announcements} />} />
                       <Route path="/behold" element={<BeholdsPage location={`${window.location}`} />} />
