@@ -29,7 +29,9 @@ export function useDataPreparer<T>(
 	methods: IPreparerMethod<T>[],
 	options?: IPreparerOptions
 ): (
-	data: T[]
+	data: T[],
+	/** Bypass preparer and return unaltered data */
+	bypass?: boolean
 ) => Promise<T[]> {
 	const [timer, setTimer] = React.useState<NodeJS.Timeout | undefined>(undefined);
 
@@ -45,7 +47,12 @@ export function useDataPreparer<T>(
 
 	let perfStart: number = 0;
 
-	function prepareData(data: T[]): Promise<T[]> {
+	function prepareData(data: T[], bypass: boolean = false): Promise<T[]> {
+		if (bypass) {
+			return new Promise<T[]>(resolve => {
+				resolve(data);
+			});
+		}
 		return new Promise<T[]>(resolve => {
 			function onDataReady(data: T[]): void {
 				resolve(data);
@@ -141,7 +148,9 @@ export function useDataSorter<T extends IEssentialData>(
 ): (
 	sortableData: T[],
 	sortField: IDataSortField,
-	sortDirection: TSortDirection
+	sortDirection: TSortDirection,
+	/** Bypass preparer and return unaltered data */
+	bypass?: boolean
 ) => Promise<T[]> {
 	const [timer, setTimer] = React.useState<NodeJS.Timeout | undefined>(undefined);
 
@@ -154,7 +163,12 @@ export function useDataSorter<T extends IEssentialData>(
 		};
 	}, []);
 
-	function sortData(sortableData: T[], sortField: IDataSortField, sortDirection: TSortDirection): Promise<T[]> {
+	function sortData(sortableData: T[], sortField: IDataSortField, sortDirection: TSortDirection, bypass: boolean = false): Promise<T[]> {
+		if (bypass) {
+			return new Promise<T[]>(resolve => {
+				resolve(sortableData);
+			});
+		}
 		return new Promise<T[]>(resolve => {
 			if (timer) {
 				clearTimeout(timer);
