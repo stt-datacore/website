@@ -365,14 +365,15 @@ export async function postVoyage(dbid: string, voyage: ITrackedVoyage): Promise<
 	.catch((error) => { throw(error); });
 }
 
-export async function deleteTrackedData(dbid: string, trackerId?: number): Promise<boolean> {
+export async function deleteTrackedData(dbid: string, trackerId: number): Promise<boolean> {
+	if (!dbid || !trackerId) return false;
 	let url = `${process.env.VITE_DATACORE_URL}api/deleteTrackedData?`;
-	if (trackerId) {
-		url += `dbid=${dbid}&trackerId=${trackerId}`;
-	}
-	else {
-		url += `dbid=${dbid}`;	// NOT FUNCTIONAL
-	}
+	// if (trackerId) {
+	url += `dbid=${dbid}&trackerId=${trackerId}`;
+	// }
+	// else {
+	// 	url += `dbid=${dbid}`;	// NOT FUNCTIONAL
+	// }
 	return await fetch(url, { method: 'DELETE' })
 		.then((response: Response) => !!response)
 		.catch((error) => { throw(error); });
