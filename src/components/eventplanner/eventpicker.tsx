@@ -61,6 +61,7 @@ export const EventPicker = (props: EventPickerProps) => {
 
 	React.useEffect(() => {
 		const eventData: IEventData = events[eventIndex];
+		const instance = globalContext.core.event_instances.find(f => f.instance_id === eventData.instance_id)
 		const bonusCrew: CrewMember[] = globalContext.core.crew.filter(c => eventData.bonus.includes(c.symbol));
 		bonusCrew.sort((a, b) => a.name.localeCompare(b.name));
 		setBonusCrew([...bonusCrew.map(b => b as IRosterCrew)]);
@@ -71,6 +72,7 @@ export const EventPicker = (props: EventPickerProps) => {
 			}
 			setInit(true);
 		}
+		setModalEvent(instance);
 	}, [events, eventIndex]);
 
 	React.useEffect(() => {
@@ -193,47 +195,38 @@ export const EventPicker = (props: EventPickerProps) => {
 					<div style={{flexGrow: 1}}>
 						{eventData.description}
 					</div>
-					<a style={{cursor: 'pointer'}} onClick={() => {
-							if (eventData.instance_id) {
-								const eventInstance = globalContext.core.event_instances.find(f => f.instance_id === eventData.instance_id);
-								if (eventInstance) {
-									setModalOpen(true);
-									setModalEvent(eventInstance);
-								}
-							}
+					{!!modalEvent && <a style={{cursor: 'pointer'}} onClick={() => {
+							setModalOpen(true);
 						}}>
 						{t('global.view_details')}
-					</a>
+					</a>}
 					<div>
 						<h3>{eventData.content_types.map(type => t(`event_type.${type}`)).join(" / ")}</h3>
 					</div>
 				</div>
 			</Segment>
-			{!!modalOpen && !!modalEvent && <>
-				<Modal
-					open
-					size="large"
-					onClose={() => {
-						setModalOpen(false);
-						setModalEvent(undefined);
-					}}
-					closeIcon
-				>
-					<Modal.Header>
-						<EventModalHeader
-							instance={modalEvent}
-							/>
-					</Modal.Header>
-					<Modal.Content scrolling>
-						<EventInfoModal
-							instanceId={modalEvent.instance_id}
-							image={modalEvent.image}
-							hasDetails={modalEvent.event_details}
-							leaderboard={[]}
-						/>
-					</Modal.Content>
-				</Modal>
-			</>}
+			<Modal
+				open={modalOpen}
+				size="large"
+				onClose={() => {
+					setModalOpen(false);
+				}}
+				closeIcon
+			>
+				<Modal.Header>
+					{!!modalEvent && <EventModalHeader
+						instance={modalEvent}
+						/>}
+				</Modal.Header>
+				<Modal.Content scrolling>
+					{!!modalEvent && <EventInfoModal
+						instanceId={modalEvent.instance_id}
+						image={modalEvent.image}
+						hasDetails={modalEvent.event_details}
+						leaderboard={[]}
+					/>}
+				</Modal.Content>
+			</Modal>
 			{phaseList.length > 1 && (
 				<div style={{ margin: '1em 0' }}>
 					{t('event_planner.select_phase')}: <Dropdown selection options={phaseList} value={phaseIndex} onChange={(e, { value }) => setPhaseIndex(value as number)} />
