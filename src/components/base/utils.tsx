@@ -1,11 +1,9 @@
-import React from "react";
-
-import { IRosterCrew } from "../crewtables/model";
 import { prettyObtained, printPortalStatus } from "../../utils/crewutils";
 import CONFIG from "../CONFIG";
+import { CrewMember } from "../../model/crew";
 import { TranslateMethod } from "../../model/player";
 
-export function printFancyPortal(crew: IRosterCrew, t: TranslateMethod, alwaysObtained?: boolean) {
+export function printFancyPortal(crew: CrewMember, t: TranslateMethod, alwaysObtained?: boolean) {
     const color = printPortalStatus(crew, t, true, false) === t('global.never') ? CONFIG.RARITIES[5].color : undefined;
     const obtained = prettyObtained(crew, t);
 
