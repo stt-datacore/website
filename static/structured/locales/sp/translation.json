@@ -1217,6 +1217,7 @@
         "type": "Tipo",
         "uncheck_all": "Desmarcar todo",
         "unselect_all": "Deseleccionar todo",
+        "view_details": "Ver detalles...",
         "view_object_graph": "Ver grafo de objetos",
         "view_options": "Ver las opciones",
         "viewing_stats_for_x": "Visualización de estadísticas para {{x}}",

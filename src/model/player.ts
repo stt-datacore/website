@@ -234,6 +234,7 @@ export interface Character {
   total_marketplace_claimables: number
   seasons: Season[];
   galaxy_crew_cooldowns?: GalaxyCrewCooldown[];
+  behold_reward_rolls?: BeholdRewardRoll[];
 }
 
 export interface ClientAsset {
@@ -1963,4 +1964,29 @@ export interface ObjectiveMilestone {
   rewards: Reward[];
   requirement: string;
   target_value: number;
+}
+
+export interface BeholdRewardRoll {
+  id: number;
+  origin_listing: string; // e.g. premium_10x_bundle, unknown
+  options: BeholdRewardRollOption[];
+  escrow_system?: string; // e.g. voyage
+}
+
+export interface BeholdRewardRollOption {
+  type: number;
+  id: number;
+  symbol: string;
+  name: string;
+  full_name: string;
+  flavor: string;
+  icon: Icon;
+  portrait: Icon;
+  rarity: number;
+  full_body: Icon;
+  skills: BaseSkills;
+  traits: string[];
+  action: ShipAction;
+  quantity: number;
+  option_id: number;
 }

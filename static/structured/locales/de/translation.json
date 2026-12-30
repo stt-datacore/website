@@ -1209,6 +1209,7 @@
         "type": "Typ",
         "uncheck_all": "Deaktivieren Sie alle",
         "unselect_all": "Auswahl aufheben",
+        "view_details": "Details anzeigen...",
         "view_object_graph": "Objektgraph anzeigen",
         "view_options": "Optionen anzeigen",
         "viewing_stats_for_x": "Statistiken für {{x}} anzeigen",

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dropdown, Form, Header, Image } from 'semantic-ui-react';
+import { Dropdown, Form, Header, Image, Message, Modal, Segment } from 'semantic-ui-react';
 
 import { ComputedSkill, CrewMember } from '../../model/crew';
 import { LockedProspect } from '../../model/game-elements';
@@ -25,6 +25,9 @@ import { ShipTable } from '../ship/shiptable';
 import { SpecialistMissionTable } from '../specialist/specialistmissions';
 import { OptionsPanelFlexRow } from '../stats/utils';
 import { IEventData, IRosterCrew } from './model';
+import { EventModalHeader, EventInfoModal } from '../event_info_modal';
+import { EventInstance } from '../../model/events';
+import { DEFAULT_MOBILE_WIDTH } from '../hovering/hoverstat';
 
 interface ISelectOptions {
 	key: string;
@@ -45,13 +48,16 @@ export const EventPicker = (props: EventPickerProps) => {
 	const { playerData, buffConfig, ephemeral } = globalContext.player;
 	const { events, rosterType } = props;
 	const [init, setInit] = React.useState(false);
+	const [modalOpen, setModalOpen] = React.useState(false);
 	const [eventIndex, setEventIndex] = useStateWithStorage<number>('eventplanner/eventIndex', 0);
 	const [phaseIndex, setPhaseIndex] = useStateWithStorage<number>('eventplanner/phaseIndex', 0);
 	const [prospects, setProspects] = useStateWithStorage<LockedProspect[]>('eventplanner/prospects', []);
-
+	const [modalEvent, setModalEvent] = React.useState<EventInstance | undefined>();
 	const [bonusCrew, setBonusCrew] = React.useState<IRosterCrew[]>([]);
 	const [rosterCrew, setRosterCrew] = React.useState<IRosterCrew[]>([]);
 	const [lockable, setLockable] = React.useState<LockedProspect[]>([]);
+
+	const isMobile = typeof window !== 'undefined' && window.innerWidth < DEFAULT_MOBILE_WIDTH;
 
 	React.useEffect(() => {
 		const eventData: IEventData = events[eventIndex];
@@ -170,8 +176,64 @@ export const EventPicker = (props: EventPickerProps) => {
 					onChange={(e, { value }) => setEventIndex(value as number)}
 				/>
 			</Form>
-			<Image size='large' src={`${process.env.VITE_ASSETS_URL}${eventData.image}`} />
-			<div>{eventData.description}</div>
+			<Segment style={{
+					justifyContent: 'space-evenly',
+					display: 'flex',
+					flexDirection: 'row',
+					flexWrap: isMobile ? 'wrap' : undefined,
+					gap: '1em',
+					alignItems: 'stretch'
+				}}>
+				<Image style={{borderRadius: '6px'}} size='large' src={`${process.env.VITE_ASSETS_URL}${eventData.image}`} />
+				<div className={'ui segment'} style={{margin:0, display: 'flex', flexDirection: 'column', gap: '1rem'}}>
+					<div>
+						<h3>{eventData.name}</h3>
+
+					</div>
+					<div style={{flexGrow: 1}}>
+						{eventData.description}
+					</div>
+					<a style={{cursor: 'pointer'}} onClick={() => {
+							if (eventData.instance_id) {
+								const eventInstance = globalContext.core.event_instances.find(f => f.instance_id === eventData.instance_id);
+								if (eventInstance) {
+									setModalOpen(true);
+									setModalEvent(eventInstance);
+								}
+							}
+						}}>
+						{t('global.view_details')}
+					</a>
+					<div>
+						<h3>{eventData.content_types.map(type => t(`event_type.${type}`)).join(" / ")}</h3>
+					</div>
+				</div>
+			</Segment>
+			{!!modalOpen && !!modalEvent && <>
+				<Modal
+					open
+					size="large"
+					onClose={() => {
+						setModalOpen(false);
+						setModalEvent(undefined);
+					}}
+					closeIcon
+				>
+					<Modal.Header>
+						<EventModalHeader
+							instance={modalEvent}
+							/>
+					</Modal.Header>
+					<Modal.Content scrolling>
+						<EventInfoModal
+							instanceId={modalEvent.instance_id}
+							image={modalEvent.image}
+							hasDetails={modalEvent.event_details}
+							leaderboard={[]}
+						/>
+					</Modal.Content>
+				</Modal>
+			</>}
 			{phaseList.length > 1 && (
 				<div style={{ margin: '1em 0' }}>
 					{t('event_planner.select_phase')}: <Dropdown selection options={phaseList} value={phaseIndex} onChange={(e, { value }) => setPhaseIndex(value as number)} />
