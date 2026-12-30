@@ -3,7 +3,7 @@ import React from 'react';
 import { ArchetypeRoot20 } from '../model/archetype';
 import { BossBattlesRoot } from '../model/boss';
 import { EquipmentItem } from '../model/equipment';
-import { BorrowedCrew, CompactCrew, Fleet, GalaxyCrewCooldown, GameEvent, ObjectiveEventRoot, PinnedCrewRoot, PinnedStatisVaultRoot, PlayerCrew, PlayerData, Stimpack, Voyage, VoyageDescription } from '../model/player';
+import { BeholdRewardRoll, BorrowedCrew, CompactCrew, Fleet, GalaxyCrewCooldown, GameEvent, ObjectiveEventRoot, PinnedCrewRoot, PinnedStatisVaultRoot, PlayerCrew, PlayerData, Stimpack, Voyage, VoyageDescription } from '../model/player';
 import { Ship } from '../model/ship';
 import { ShuttleAdventure } from '../model/shuttle';
 import { ShipTraitNames } from '../model/traits';
@@ -60,6 +60,7 @@ export interface IEphemeralData {
 	borrowedCrew: BorrowedCrew[];
 	pinnedCrew?: PinnedCrewRoot;
 	pinnedStasisVault?: PinnedStatisVaultRoot;
+	beholdRolls?: BeholdRewardRoll[];
 };
 
 export interface ISessionStates {
@@ -181,7 +182,8 @@ export const PlayerProvider = (props: DataProviderProperties) => {
 				seasonalEventShop: input.seasonal_event_shop_root,
 				borrowedCrew: [...input.player.character.crew_borrows ?? []],
 				pinnedCrew: input.pinned_crew_root,
-				pinnedStasisVault: input.pinned_stasis_vault_root
+				pinnedStasisVault: input.pinned_stasis_vault_root,
+				beholdRolls: input.player.character.behold_reward_rolls
 			});
 		}
 

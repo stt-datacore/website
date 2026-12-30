@@ -1,6 +1,7 @@
 import { ShipBonus, ShipAction as ShipAction } from "./ship";
 import { Icon } from "./game-elements";
 import { EquipmentItem } from "./equipment";
+import { KeystoneBase } from "./keystone";
 
 export interface CrossFuseTarget {
     symbol: string;
@@ -188,6 +189,7 @@ export interface CrewMember extends QuipmentScores {
     requiredChronCost?: number;
     requiredFactionItems?: number;
     npe?: boolean;
+    markup?: CrewMarkup;
 }
 
 export interface EquipmentSlot {
@@ -338,7 +340,6 @@ export interface ConstituentWeights {
     base_plus_weights: BasePlusWeights;
     voyage_plus_weights: VoyagePlusWeights;
 }
-
 export type CurrentWeighting = { [key:string]: ConstituentWeights };
 
 export interface BossScore {
@@ -558,4 +559,34 @@ export interface RewardsGridNeed {
     symbol: string;
     quantity: number;
     owned?: number;
+}
+
+export interface CrewMarkup {
+    crew_utility?: any; // crewtable/model
+    events?: EventsMarkup;
+    retrieval?: RetrievalMarkup;
+    skills?: BaseSkills;
+    traits_matched?: string[];  // crewtable/model
+    variants?: { [key: string]: string; };
+}
+
+export interface EventsMarkup {
+    [key: string]: any;
+}
+
+export interface RetrievalMarkup {
+    minimum: MarketMinimum | undefined;
+}
+
+export interface MarketMinimum {
+    combo: PolestarMarkup[];
+    price: number;
+}
+
+export interface PolestarMarkup extends KeystoneBase {
+    owned: number;
+    /** Lowest Listed Price */
+    low: number;
+    /** Market Listings */
+    sell_count: number;
 }

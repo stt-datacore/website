@@ -28,16 +28,15 @@ export const CrewRankHighlights = (props: CrewRankHighlightsProps) => {
 	if (compact) {
 		return (
 			<div style={{ textAlign: 'center' }}>
+				<StatLabel style={statStyle} title={t('rank_names.datascore')} value={renderColorGrade(crew.ranks.scores.overall_grade)} />
+				<StatLabel style={statStyle} title={t('rank_names.cab_grade')} value={renderColorGrade(crew.cab_ov_grade)} />
 				<StatLabel style={statStyle} title={t('rank_names.voyage_rank')} value={crew.ranks.voyRank} />
 				<StatLabel style={statStyle} title={t('rank_names.gauntlet_rank')} value={crew.ranks.gauntletRank} />
-				<StatLabel style={statStyle} title={t('rank_names.datascore')} value={crew.ranks.scores.overall_grade} />
-				<StatLabel style={statStyle} title={t('rank_names.cab_grade')} value={crew.cab_ov_grade} />
-				{crew.quipment_grade && <StatLabel style={statStyle} title={t('rank_names.quipment_score')} value={<span style={{ color: gradeToColor(crew.quipment_grade) ?? undefined }}>{numberToGrade(crew.quipment_grade)}</span>} />}
+				{crew.quipment_grade && <StatLabel style={statStyle} title={t('rank_names.quipment_score')} value={renderColorGrade(crew.quipment_grade)} />}
+				{renderObtainableLabel()}
 			</div>
 		);
 	}
-
-	const isNever = printPortalStatus(crew, t) === t("global.never");
 
 	return (
 		<React.Fragment>
@@ -113,7 +112,30 @@ export const CrewRankHighlights = (props: CrewRankHighlightsProps) => {
 					value={crew.cab_ov_rank ? rankLinker(navigate, false, crew.cab_ov_rank, crew.symbol, 'cab_ov', 'descending', 'rarity:' + crew.max_rarity) : '?'}
 				/>
 
-				{!isNever && <>
+				{renderObtainableLabel()}
+
+				{crew.quipment_grade && <StatLabel style={statStyle} title={t('rank_names.quipment_score')} value={<span style={{ color: gradeToColor(crew.quipment_grade) ?? undefined }}>{numberToGrade(crew.quipment_grade)}</span>} />}
+				{/* {markdownRemark.frontmatter.events !== null && (
+				<StatLabel title="Events" value={markdownRemark.frontmatter.events} />
+				)} */}
+			</div>
+		</React.Fragment>
+	);
+
+	function renderColorGrade(grade: string | number): React.ReactNode {
+		return (
+			<span style={{ color: gradeToColor(grade) ?? undefined }}>
+				{typeof grade === 'number' ? numberToGrade(grade) : grade}
+			</span>
+		);
+	}
+
+	function renderObtainableLabel(): React.ReactNode {
+		const isNever: boolean = printPortalStatus(crew, t) === t('global.never');
+
+		if (!isNever) {
+			return (
+				<React.Fragment>
 					{crew.in_portal && !!crew.unique_polestar_combos?.length &&
 						<StatLabel
 							style={statStyle}
@@ -125,37 +147,35 @@ export const CrewRankHighlights = (props: CrewRankHighlightsProps) => {
 							value="" />
 						||
 						<StatLabel
-						 	style={statStyle}
+							style={statStyle}
 							title={t('global.portal')}
 							value={<>
 								<div style={{ color: crew.in_portal ? 'lightgreen' : undefined, fontWeight: crew.in_portal ? 'bold' : undefined }}>
 									{printPortalStatus(crew, t, true, false)}
 								</div>
 							</>}
-						/>}
+						/>
+					}
+				</React.Fragment>
+			);
+		}
+
+		return (
+			<StatLabel
+				style={statStyle}
+				title={<>
+					<div style={{ width: "100%", color: CONFIG.RARITIES[5].color, textAlign: !crew.antimatter_bonus ? "center" : 'left', display: 'flex', flexDirection: 'column', justifyContent: 'center', fontWeight: 'bold' }}>
+						{prettyObtained(crew, t, true)}
+					</div>
 				</>}
-				{isNever && <StatLabel
-					style={statStyle}
-					title={<>
-						<div style={{ width: "100%", color: CONFIG.RARITIES[5].color, textAlign: !crew.antimatter_bonus ? "center" : 'left', display: 'flex', flexDirection: 'column', justifyContent: 'center', fontWeight: 'bold' }}>
-							{prettyObtained(crew, t, true)}
-						</div>
-					</>}
-					value={crew.antimatter_bonus ?
-						(<>
-						{printAM(crew.antimatter_bonus, t, false, '24px', true)}
-						</>)
-						: ''} />
-
-
-				}
-				{crew.quipment_grade && <StatLabel style={statStyle} title={t('rank_names.quipment_score')} value={<span style={{ color: gradeToColor(crew.quipment_grade) ?? undefined }}>{numberToGrade(crew.quipment_grade)}</span>} />}
-				{/* {markdownRemark.frontmatter.events !== null && (
-				<StatLabel title="Events" value={markdownRemark.frontmatter.events} />
-				)} */}
-			</div>
-		</React.Fragment>
-	);
+				value={crew.antimatter_bonus ?
+					(<>
+					{printAM(crew.antimatter_bonus, t, false, '24px', true)}
+					</>)
+					: ''}
+			/>
+		);
+	}
 };
 
 type CrewRanksProps = {

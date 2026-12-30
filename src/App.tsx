@@ -6,6 +6,7 @@ import { DataProvider } from "./context/datacontext";
 import { GlobalProvider } from "./context/globalcontext";
 import { LocalizedProvider } from "./context/localizedcontext";
 import { PlayerProvider } from "./context/playercontext";
+import { StorageProvider } from "./context/storagecontext";
 import { PromptProvider } from "./context/promptcontext";
 
 import { RootSpin } from "./components/rootspin";
@@ -74,65 +75,67 @@ function App() {
         <PlayerProvider>
           <LocalizedProvider>
             <GlobalProvider announcement={announcement} extraPages={pages}>
-              <PromptProvider>
-                <React.Fragment>
-                  <Suspense fallback={<RootSpin />}>
-                    <Routes>
-                      <Route index path="/" element={<IndexPage location={window.location} />} />
-                      <Route path="/achievements" element={<OtherPage />} />
-                      <Route path="/announcements" element={<Announcements announcements={announcements} />} />
-                      <Route path="/behold" element={<BeholdsPage location={window.location} />} />
-                      <Route path="/bridgecrew" element={<BridgeCrewPage />} />
-                      <Route path="/charts" element={<ChartsPage />} />
-                      <Route path="/cite-opt" element={<CiteOptimizerPage />} />
-                      <Route path="/collections" element={<CollectionsPage />} />
-                      <Route path="/continuum" element={<ContinuumPage />} />
-                      <Route path="/crew/:crew_symbol" element={<CrewDetailsPage />} />
-                      <Route path="/crewchallenge" element={<CrewChallenge />} />
-                      <Route path="/episodes" element={<EpisodesPage />} />
-                      <Route path="/event_info" element={<EventInfoPage />} />
-                      <Route path="/eventplanner" element={<EventPlannerPage />} />
-                      <Route path="/events" element={<EventsPage />} />
-                      <Route path="/factions" element={<FactionsPage />} />
-                      <Route path="/fbb" element={<FleetBossBattlesPage />} />
-                      <Route path="/fleet" element={<FleetPage />} />
-                      <Route path="/ftmhof" element={<FTMHofPage />} />
-                      <Route path="/gauntlets" element={<GauntletsPage />} />
-                      <Route path="/hall_of_fame" element={<HallOfFamePage />} />
-                      <Route path="/hall_of_fame/:crew_symbols" element={<HallOfFamePage />} />
-                      <Route path="/item_info" element={<ItemInfoPage />} />
-                      <Route path="/items" element={<ItemsPage />} />
-                      <Route path="/objective_events" element={<ObjectiveEventHelperPage />} />
-                      <Route path="/playertools" element={<PlayerToolsPage />} />
-                      <Route path="/profile" element={<ProfilePage />} />
-                      <Route path="/releases" element={<ReleasesPage />} />
-                      <Route path="/resourcetracker" element={<ResourceTrackerPage />} />
-                      <Route path="/retrieval" element={<RetrievalPage />} />
-                      <Route path="/seasonal" element={<SeasonalEvent />} />
-                      <Route path="/ship/:ship_symbol" element={<ShipInfoPage />} />
-                      <Route path="/ship/:ship_symbol/:battle_mode/:rarity" element={<ShipInfoPage />} />
-                      <Route path="/shipreleases" element={<ShipReleases />} />
-                      <Route path="/ships" element={<ShipsPage />} />
-                      <Route path="/shuttlehelper" element={<ShuttleHelperPage />} />
-                      <Route path="/stats" element={<StatsPage />} />
-                      <Route path="/stattrends" element={<StatTrends />} />
-                      <Route path="/testpage" element={<TestPage />} />
-                      <Route path="/unneeded" element={<UnneededItemsPage />} />
-                      <Route path="/voyage" element={<VoyagePage />} />
-                      <Route path="/voyagehistory" element={<VoyageHistoryPage />} />
-                      {pages.map((page) => {
-                            return (
-                                <Route path={`/${page.slug}`} key={`__markdown_slug_${page.slug}`}
-                                    element={(
-                                        <MarkdownPage no_cache={true} fullpage node={page} prefix="pages" />
-                                    )}
-                                />
-                            );
-                      })}
-                    </Routes>
-                  </Suspense>
-                </React.Fragment>
-              </PromptProvider>
+              <StorageProvider>
+                <PromptProvider>
+                  <React.Fragment>
+                    <Suspense fallback={<RootSpin />}>
+                      <Routes>
+                        <Route index path="/" element={<IndexPage location={window.location} />} />
+                        <Route path="/achievements" element={<OtherPage />} />
+                        <Route path="/announcements" element={<Announcements announcements={announcements} />} />
+                        <Route path="/behold" element={<BeholdsPage location={window.location} />} />
+                        <Route path="/bridgecrew" element={<BridgeCrewPage />} />
+                        <Route path="/charts" element={<ChartsPage />} />
+                        <Route path="/cite-opt" element={<CiteOptimizerPage />} />
+                        <Route path="/collections" element={<CollectionsPage />} />
+                        <Route path="/continuum" element={<ContinuumPage />} />
+                        <Route path="/crew/:crew_symbol" element={<CrewDetailsPage />} />
+                        <Route path="/crewchallenge" element={<CrewChallenge />} />
+                        <Route path="/episodes" element={<EpisodesPage />} />
+                        <Route path="/event_info" element={<EventInfoPage />} />
+                        <Route path="/eventplanner" element={<EventPlannerPage />} />
+                        <Route path="/events" element={<EventsPage />} />
+                        <Route path="/factions" element={<FactionsPage />} />
+                        <Route path="/fbb" element={<FleetBossBattlesPage />} />
+                        <Route path="/fleet" element={<FleetPage />} />
+                        <Route path="/ftmhof" element={<FTMHofPage />} />
+                        <Route path="/gauntlets" element={<GauntletsPage />} />
+                        <Route path="/hall_of_fame" element={<HallOfFamePage />} />
+                        <Route path="/hall_of_fame/:crew_symbols" element={<HallOfFamePage />} />
+                        <Route path="/item_info" element={<ItemInfoPage />} />
+                        <Route path="/items" element={<ItemsPage />} />
+                        <Route path="/objective_events" element={<ObjectiveEventHelperPage />} />
+                        <Route path="/playertools" element={<PlayerToolsPage />} />
+                        <Route path="/profile" element={<ProfilePage />} />
+                        <Route path="/releases" element={<ReleasesPage />} />
+                        <Route path="/resourcetracker" element={<ResourceTrackerPage />} />
+                        <Route path="/retrieval" element={<RetrievalPage />} />
+                        <Route path="/seasonal" element={<SeasonalEvent />} />
+                        <Route path="/ship/:ship_symbol" element={<ShipInfoPage />} />
+                        <Route path="/ship/:ship_symbol/:battle_mode/:rarity" element={<ShipInfoPage />} />
+                        <Route path="/shipreleases" element={<ShipReleases />} />
+                        <Route path="/ships" element={<ShipsPage />} />
+                        <Route path="/shuttlehelper" element={<ShuttleHelperPage />} />
+                        <Route path="/stats" element={<StatsPage />} />
+                        <Route path="/stattrends" element={<StatTrends />} />
+                        <Route path="/testpage" element={<TestPage />} />
+                        <Route path="/unneeded" element={<UnneededItemsPage />} />
+                        <Route path="/voyage" element={<VoyagePage />} />
+                        <Route path="/voyagehistory" element={<VoyageHistoryPage />} />
+                        {pages.map((page) => {
+                              return (
+                                  <Route path={`/${page.slug}`} key={`__markdown_slug_${page.slug}`}
+                                      element={(
+                                          <MarkdownPage no_cache={true} fullpage node={page} prefix="pages" />
+                                      )}
+                                  />
+                              );
+                        })}
+                      </Routes>
+                    </Suspense>
+                  </React.Fragment>
+                </PromptProvider>
+              </StorageProvider>
             </GlobalProvider>
           </LocalizedProvider>
         </PlayerProvider>

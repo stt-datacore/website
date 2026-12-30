@@ -40394,6 +40394,28 @@ ui.table thead th.sticky {
 }
 
 /*******************************
+         Responsive Inline Form
+*******************************/
+.ui.form div.inline.fields.centerOnWrap {
+  gap: .5em;
+}
+@media only screen and (max-width: 767px) {
+  .ui.form div.inline.fields.centerOnWrap {
+    justify-content: center;
+  }
+}
+
+@media only screen and (min-width: 768px) {
+  .ui.form div.inline.fields.centerOnWrap {
+    justify-content: flex-start;
+  }
+  .ui.form div.inline.fields.centerOnWrap div.field.floatRight {
+    margin-left: auto;
+    padding-right: 0;
+  }
+}
+
+/*******************************
          Site Overrides
 *******************************/
 /*

@@ -16,6 +16,7 @@ import { CollectionDisplay } from './presenter_utils';
 import { EventInfoModal, EventModalHeader } from '../event_info_modal';
 import { EventInstance } from '../../model/events';
 import { OptionsPanelFlexRow } from '../stats/utils';
+import { CrewMemberSkills } from './crew_skills';
 
 type ValidField =
 	'collections' |
@@ -28,7 +29,9 @@ type ValidField =
 	'rank_highlights' |
 	'ranks' |
 	'rarity' |
+	'retrievals' |
 	'ship_ability' |
+	'skill_fuses' |
 	'short_name' |
 	'skills' |
 	'traits' |
@@ -128,8 +131,14 @@ export const ClassicPresenter = (props: ClassicPresenterProps) => {
 			if (field === 'rarity')
 				elements.push(<Rarity key={field} crew={crew} />);
 
+			if (field === 'retrievals')
+				elements.push(<Retrievals key={field} crew={crew} />);
+
 			if (field === 'ship_ability')
 				elements.push(<ShipAbility key={field} crew={crew} />);
+
+			if (field === 'skill_fuses')
+				elements.push(<CrewMemberSkills key={field} crew={crew} compact={compact} showFuses={true} />);
 
 			if (field === 'skills')
 				elements.push(<Skills key={field} crew={crew} rarity={crew.max_rarity} compact={compact} />);
@@ -182,9 +191,11 @@ const CrewDemands = (props: { crew: CrewMember }) => {
 	};
 	return (
 		<div style={{ margin: '1em 0' }}>
+			<b>{tfmt('behold_helper.columns.build_cost')}: </b>
 			{tfmt("crew_views.faction_items", {
 				n: <b>{crewDemands.factionOnlyTotal}</b>
 			})}
+			{', '}
 			<span style={{ display: 'inline-block' }}>
 				<img src={`${process.env.VITE_ASSETS_URL}atlas/energy_icon.png`} height={14} />
 			</span>{' '}
@@ -510,6 +521,23 @@ const Rarity = (props: { crew: CrewMember }) => {
 	);
 };
 
+const Retrievals = (props: { crew: CrewMember }) => {
+	const { t } = React.useContext(GlobalContext).localized;
+	const { crew } = props;
+
+	return (
+		<p>
+			<b>{t('behold_helper.columns.unique_retrievals')}: </b>
+			<b>{renderValue()}</b>
+		</p>
+	);
+
+	function renderValue(): React.ReactNode {
+		if (!crew.in_portal) return <>N/A</>;
+		return <>{crew.unique_polestar_combos?.length ?? 0}</>;
+	}
+};
+
 const ShipAbility = (props: { crew: CrewMember }) => {
 	const { crew } = props;
 	return (
@@ -555,7 +583,7 @@ export const Skills = (props: SkillsProps) => {
 
 	return (
 		<React.Fragment>
-		<Segment compact textAlign='center'>
+		<Segment compact textAlign='center' attached='top'>
 			<div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-evenly', alignItems: 'center' }}>
 				{baseSkills.map(baseSkill => (
 					<div key={baseSkill[0]} style={{margin: "0.25em 0"}}>

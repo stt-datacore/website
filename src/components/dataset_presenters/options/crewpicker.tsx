@@ -1,0 +1,330 @@
+import React from 'react';
+import {
+	Button,
+	Checkbox,
+	Form,
+	Icon,
+	Image,
+	Input,
+	Label,
+	Rating
+} from 'semantic-ui-react';
+
+import { CrewMember } from '../../../model/crew';
+import { GlobalContext } from '../../../context/globalcontext';
+
+import { RarityFilter } from '../../crewtables/commonoptions';
+
+import { IDataGridSetup, IDataPickerState, IEssentialData } from '../model';
+import { DataPicker } from '../datapicker';
+
+import { crewMatchesVariantFilter, VariantFilter } from './variantfilter';
+import { standardize } from '../utils';
+
+interface ICrewPickerFilters {
+	rarity: number[];
+	variant: string;
+}
+
+const DEFAULT_FILTERS: ICrewPickerFilters = {
+	rarity: [],
+	variant: ''
+};
+
+type CrewPickerProps = {
+	rosterCrew: CrewMember[];
+	selectedIds: number[];
+	setSelectedIds: (selectedIds: number[]) => void;
+};
+
+export const CrewPicker = (props: CrewPickerProps) => {
+	const globalContext = React.useContext(GlobalContext);
+	const { t } = globalContext.localized;
+	const { rosterCrew, selectedIds, setSelectedIds } = props;
+
+	const [modalIsOpen, setModalIsOpen] = React.useState<boolean>(false);
+
+	return (
+		<React.Fragment>
+			{renderPickerTrigger()}
+			{modalIsOpen && (
+				<CrewPickerModal
+					rosterCrew={rosterCrew}
+					selectedIds={selectedIds}
+					setSelectedIds={setSelectedIds}
+					dismissModal={() => setModalIsOpen(false)}
+				/>
+			)}
+		</React.Fragment>
+	);
+
+	function renderPickerTrigger(fluid: boolean = true): React.ReactNode {
+		let text: string = 'Select crew';
+		if (selectedIds.length > 0) text = `${selectedIds.length} crew selected`;
+		return (
+			<Button.Group>
+				<Button	/* Select crew */
+					onClick={() => setModalIsOpen(true)}
+				>
+					<Icon name='add user' color={selectedIds.length > 0 ? 'blue' : undefined} />
+					{text}
+				</Button>
+				{selectedIds.length > 0 && (
+					<React.Fragment>
+						{/* <Button
+							title='Only show selected crew'
+							icon
+						>
+							<Icon name='eye' color='blue' fitted />
+						</Button> */}
+						<Button /* Clear selections */
+							onClick={() => setSelectedIds([])}
+							title='Clear selections'
+							icon
+						>
+							<Icon name='x' color='red' fitted />
+						</Button>
+					</React.Fragment>
+				)}
+			</Button.Group>
+		);
+	}
+
+	function renderPickerTriggerInput(fluid: boolean = true): React.ReactNode {
+		let text: string = 'Select crew';
+		if (selectedIds.length > 0) text = 'Search for additional crew';
+		return (
+			<Input	/* Select crew */
+				iconPosition='left'
+				placeholder={text}
+				onClick={() => setModalIsOpen(true)}
+				fluid={fluid}
+			>
+				<input />
+				<Icon name='search' />
+			</Input>
+		);
+	}
+};
+
+type CrewPickerModalProps = {
+	rosterCrew: CrewMember[];
+	selectedIds: number[];
+	setSelectedIds: (selectedIds: number[]) => void;
+	dismissModal: () => void;
+};
+
+const CrewPickerModal = (props: CrewPickerModalProps) => {
+	const globalContext = React.useContext(GlobalContext);
+	const { t } = globalContext.localized;
+	const { rosterCrew, selectedIds, setSelectedIds, dismissModal } = props;
+
+	const [filters, setFilters] = React.useState<ICrewPickerFilters>(DEFAULT_FILTERS);
+	const [showProfileImage, setShowProfileImage] = React.useState<boolean>(false);
+
+	const filteredIds = React.useMemo<Set<number>>(() => {
+		const filteredIds: Set<number> = new Set<number>();
+		rosterCrew.forEach(crew => {
+			const canShowCrew: boolean = crewMatchesFilters(crew, filters);
+			if (!canShowCrew) filteredIds.add(crew.id);
+		});
+		return filteredIds;
+	}, [filters]);
+
+	const gridSetup: IDataGridSetup = {
+		renderGridColumn: (datum: IEssentialData, isSelected: boolean) => renderGridCrew(datum as CrewMember, isSelected),
+		defaultSort: {
+			id: '_selected',
+			customSort: (a: IEssentialData, b: IEssentialData) => sortCrew(a as CrewMember, b as CrewMember)
+		}
+	};
+
+	return (
+		<DataPicker	/* Search for crew by name */
+			id='crewpicker'
+			data={rosterCrew}
+			closePicker={handleSelectedIds}
+			selection
+			preFilteredIds={filteredIds}
+			preSelectedIds={new Set<number>(selectedIds)}
+			search
+			searchPlaceholder={t('crew_picker.search_by_name')}
+			customSearchMatch={(datum, term) => crewMatchesQuery(datum as CrewMember, term)}
+			renderOptions={renderOptions}
+			renderPreface={renderPreface}
+			gridSetup={gridSetup}
+		/>
+	);
+
+	function crewMatchesFilters(crew: CrewMember, filters: ICrewPickerFilters): boolean {
+		return (filters.rarity.length === 0 || filters.rarity.includes(crew.max_rarity))
+			&& crewMatchesVariantFilter(crew, filters.variant);
+	}
+
+	function crewMatchesQuery(crew: CrewMember, term: string): boolean {
+		return standardize(crew.name).indexOf(standardize(term)) >= 0
+			|| standardize(crew.short_name).indexOf(standardize(term)) >= 0;
+	}
+
+	function handleSelectedIds(pendingSelectedIds: Set<number>): void {
+		// Only apply when selections have changed
+		let applySelections: boolean = true;
+		if (pendingSelectedIds.size === selectedIds.length) {
+			const selectedSet: Set<number> = new Set<number>(selectedIds);
+			applySelections = selectedSet.difference(pendingSelectedIds).size > 0;
+		}
+		if (applySelections) setSelectedIds(Array.from(pendingSelectedIds));
+		dismissModal();
+	}
+
+	function renderOptions(): React.ReactNode {
+		return (
+			<CrewPickerOptions
+				filters={filters}
+				setFilters={setFilters}
+				showProfileImage={showProfileImage}
+				setShowProfileImage={setShowProfileImage}
+			/>
+		);
+	}
+
+	function renderPreface(state: IDataPickerState): React.ReactNode {
+		const { data, pendingSelectedIds, setPendingSelectedIds } = state;
+		return (
+			<React.Fragment>
+				<div>
+					<span>{pendingSelectedIds.size} crew selected.{` `}</span>
+					<span>Tap a crew to toggle.{` `}</span>
+					<span>You can select multiple crew.{` `}</span>
+					{data.length > 1 && <span>Double-tap to select an individual crew more quickly.{` `}</span>}
+					{data.length === 1 && <span>Double-tap or press enter to select an individual crew more quickly.{` `}</span>}
+					{data.length > 0 && (
+						<span	/* Toggle Matches */
+							title='Tap here to toggle all crew matching current search options'
+							style={{ whiteSpace: 'nowrap', cursor: 'pointer' }}
+							onClick={() => toggleVisible(state)}
+						>
+							<Icon name='check' />
+							<span style={{ textDecoration: 'underline dotted' }}>
+								Toggle Matches
+							</span>
+						</span>
+					)}
+					{pendingSelectedIds.size > 0 && (
+						<span	/* Clear Selections */
+							title='Tap here to clear all current selections'
+							style={{ whiteSpace: 'nowrap', cursor: 'pointer' }}
+							onClick={() => setPendingSelectedIds(new Set<number>())}
+						>
+							<Icon name='x' color='red' />
+							<span style={{ textDecoration: 'underline dotted' }}>
+								Clear Selections
+							</span>
+						</span>
+					)}
+				</div>
+			</React.Fragment>
+		);
+	}
+
+	function sortCrew(a: CrewMember, b: CrewMember): number {
+		const aSelected: boolean = selectedIds.includes(a.id);
+		const bSelected: boolean = selectedIds.includes(b.id);
+		if (aSelected === bSelected)
+			return a.name.localeCompare(b.name);
+		if (aSelected && !bSelected)
+			return -1;
+		return 1;
+	}
+
+	function renderGridCrew(crew: CrewMember, isSelected: boolean): React.ReactNode {
+		return (
+			<React.Fragment>
+				<Image>
+					{!showProfileImage && (
+						<div>
+							<img src={`${process.env.VITE_ASSETS_URL}${crew.imageUrlPortrait}`} style={{ height: '72px' }} />
+						</div>
+					)}
+					{showProfileImage && (
+						<div style={{ maxHeight: '150px', overflow: 'hidden' }}>
+							<img src={`${process.env.VITE_ASSETS_URL}${crew.imageUrlFullBody}`} style={{ height: 'initial' }} />
+						</div>
+					)}
+					{isSelected && (
+						<Label corner='right' color='blue' icon='check' />
+					)}
+				</Image>
+				<div>{crew.name}</div>
+				<div><Rating defaultRating={crew.max_rarity} maxRating={crew.max_rarity} icon='star' size='small' disabled /></div>
+			</React.Fragment>
+		);
+	}
+
+	function toggleVisible(state: IDataPickerState): void {
+		// Visible ids are crew that match current filters, search query, and sort
+		const visibleIds: Set<number> = new Set<number>(
+			state.data.sort((a, b) => sortCrew(a as CrewMember, b as CrewMember)).map(crew => crew.id)
+		);
+		// If all visible ids are already selected, remove them all from selections
+		if (visibleIds.difference(state.pendingSelectedIds).size === 0) {
+			const updatedIds: Set<number> = state.pendingSelectedIds.difference(visibleIds);
+			state.setPendingSelectedIds(updatedIds);
+		}
+		// Otherwise add all visible ids to selections
+		else {
+			const updatedIds: Set<number> = state.pendingSelectedIds.union(visibleIds);
+			state.setPendingSelectedIds(updatedIds);
+		}
+	}
+};
+
+type CrewPickerOptionsProps = {
+	filters: ICrewPickerFilters;
+	setFilters: (filters: ICrewPickerFilters) => void;
+	showProfileImage: boolean;
+	setShowProfileImage: (showProfileImage: boolean) => void;
+};
+
+const CrewPickerOptions = (props: CrewPickerOptionsProps) => {
+	const globalContext = React.useContext(GlobalContext);
+	const { t } = globalContext.localized;
+	const { filters, setFilters, showProfileImage, setShowProfileImage } = props;
+
+	return (
+		<Form>
+			<Form.Group widths='equal'>
+				<Form.Field>
+					<VariantFilter
+						value={filters.variant}
+						setValue={(value: string) => setFilters({...filters, variant: value as string })}
+						ignoreSingleVariants
+					/>
+				</Form.Field>
+				<RarityFilter
+					rarityFilter={filters.rarity}
+					setRarityFilter={(value: number[]) => setFilters({...filters, rarity: value})}
+				/>
+			</Form.Group>
+			<Form.Group>
+				<Form.Field
+					control={Checkbox}
+					label='Show profile images. Useful when avatars look similar.'
+					checked={showProfileImage}
+					onChange={(e, data) => setShowProfileImage(data.checked)}
+				/>
+			</Form.Group>
+			<Form.Group style={{ justifyContent: 'flex-end', marginBottom: '0' }}>
+				<Form.Field>
+					<Button	/* Reset */
+						content={t('global.reset')}
+						onClick={() => {
+							setFilters({...DEFAULT_FILTERS});
+							setShowProfileImage(false);
+						}}
+					/>
+				</Form.Field>
+			</Form.Group>
+		</Form>
+	);
+};
