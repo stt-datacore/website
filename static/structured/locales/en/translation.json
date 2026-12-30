@@ -1210,6 +1210,7 @@
         "unassigned": "Unassigned",
         "uncheck_all": "Uncheck all",
         "unselect_all": "Unselect All",
+        "view_details": "View details...",
         "view_object_graph": "View Object Graph",
         "view_options": "View Options",
         "viewing_stats_for_x": "Viewing stats for {{x}}",

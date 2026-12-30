@@ -34,6 +34,7 @@ export interface IEventData {
 	featured: string[];	/* ONLY featured crew by symbol */
 	bonusGuessed?: boolean;
   factions?: number[]
+  instance_id?: number
 };
 
 export interface EventInstance {
