@@ -61,7 +61,7 @@ const RankColumns: IColumnSchemas = {
 		};
 	},
 	/* Elevated Crit */
-	'rranks.scores.crit': (context) => {
+	'ranks.scores.crit': (context) => {
 		const { id, t } = context;
 		const title: string = t('rank_names.scores.crit');
 		return {

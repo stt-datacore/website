@@ -26,7 +26,7 @@ const BeholdsPage = (props: BeholdsPageProps) => {
 			pageTitle={t('menu.tools.behold_helper')}
 			pageDescription={t('behold_helper.heading')}
 			playerPromptType='recommend'
-			demands={['current_weighting', 'keystones']}
+			demands={['current_weighting', 'gauntlets', 'keystones']}
 		>
 			<React.Fragment>
 				<BeholdHelper
