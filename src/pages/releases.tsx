@@ -158,10 +158,18 @@ const Releases = (props: ReleasesProps) => {
 
         applyCrewBuffs(crew, all_buffs);
 
-        for(let t of crew.traits_hidden) {
-            if (t in series) {
-                img = `${process.env.VITE_DATACORE_URL}media/series/${t}.png`;
-                break;
+        if (crew.series) {
+            img = `${process.env.VITE_DATACORE_URL}media/series/${crew.series}.png`;
+        }
+        else if ("original" in crew.traits_hidden) {
+            img = `${process.env.VITE_DATACORE_URL}media/series/original.png`;
+        }
+        else {
+            for(let t of crew.traits_hidden) {
+                if (t in series) {
+                    img = `${process.env.VITE_DATACORE_URL}media/series/${t}.png`;
+                    break;
+                }
             }
         }
         const mainContainerStyle = {
