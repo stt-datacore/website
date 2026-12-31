@@ -668,6 +668,7 @@
         "alert_no_solution": "No possible solutions found for this node. You may need to change your filters, double-check your solved traits, or reset the list of attempted crew.",
         "attempted": {
             "clipboard": "Copy attempted crew to clipboard",
+            "mark_staffed_crew": "Mark staffed crew as attempted",
             "title": "Keep track of crew who have been tried for this combo chain."
         },
         "cab": {

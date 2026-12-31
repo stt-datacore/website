@@ -674,6 +674,7 @@
         "alert_no_solution": "No se encontraron soluciones posibles para este nódulo. Es posible que necesites cambiar tus filtros, volver a verificar tus rasgos resueltos o restablecer la lista de tripulantes intentados.",
         "attempted": {
             "clipboard": "Copiar intento de tripulantes al portapapeles",
+            "mark_staffed_crew": "Marcar a los tripulantes como intento",
             "title": "Mantén un registro del equipo que ha sido juzgado por esta cadena combinada."
         },
         "cab": {
