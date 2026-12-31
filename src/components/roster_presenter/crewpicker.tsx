@@ -58,12 +58,14 @@ export const CrewPicker = (props: CrewPickerProps) => {
 						{renderFilterButtons()}
 					</Form.Field>
 					{pinMode && selectedIds.length > 0 && (
-						<PinnedCrewPicker
-							rosterCrew={rosterCrew}
-							selectedIds={filters.selected_ids ?? []}
-							value={pinnedId ?? ''}
-							setValue={updatePinnedId}
-						/>
+						<Form.Field>
+							<PinnedCrewPicker
+								rosterCrew={rosterCrew}
+								selectedIds={filters.selected_ids ?? []}
+								value={pinnedId ?? ''}
+								setValue={updatePinnedId}
+							/>
+						</Form.Field>
 					)}
 				</Form.Group>
 			</Form>
@@ -84,6 +86,7 @@ export const CrewPicker = (props: CrewPickerProps) => {
 		return (
 			<Button.Group>
 				<Button	/* Select crew */
+					title='Select crew'
 					onClick={() => setModalIsOpen(true)}
 				>
 					<Icon name='add user' color={selectedIds.length > 0 ? 'blue' : undefined} />
@@ -91,8 +94,8 @@ export const CrewPicker = (props: CrewPickerProps) => {
 						{text}
 					</span>
 				</Button>
-				<Button	/* Only show selected crew */
-					title='Only show selected crew'
+				<Button	/* Show all crew OR Only show selected */
+					title={!pinMode ? 'Show all crew' : 'Only show selected crew'}
 					onClick={() => updatePinMode(!pinMode)}
 					icon
 				>
@@ -227,8 +230,8 @@ const CrewPickerModal = (props: CrewPickerModalProps) => {
 					<span>You can select multiple crew.{` `}</span>
 					{data.length > 1 && <span>Double-tap to select an individual crew more quickly.{` `}</span>}
 					{data.length === 1 && <span>Double-tap or press enter to select an individual crew more quickly.{` `}</span>}
-					{data.length > 0 && (
-						<span	/* Toggle Matches */
+					{/* {data.length > 0 && (
+						<span
 							title='Tap here to toggle all crew matching current search options'
 							style={{ whiteSpace: 'nowrap', cursor: 'pointer' }}
 							onClick={() => toggleVisible(state)}
@@ -238,7 +241,7 @@ const CrewPickerModal = (props: CrewPickerModalProps) => {
 								Toggle Matches
 							</span>
 						</span>
-					)}
+					)} */}
 					{pendingSelectedIds.size > 0 && (
 						<span	/* Clear Selections */
 							title='Tap here to clear all current selections'
@@ -392,6 +395,7 @@ const PinnedCrewPicker = (props: PinnedCrewPickerProps) => {
 
 	return (
 		<Dropdown /* Pin crew */
+			title='Pin crew'
 			placeholder='Pin crew'
 			control={Dropdown}
 			search

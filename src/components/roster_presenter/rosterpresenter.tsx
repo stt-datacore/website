@@ -23,6 +23,7 @@ import { TableLayout } from './layouts/table';
 import { CrewPicker } from './crewpicker';
 import { RosterOptions } from './options';
 import { useSchemas } from './useschemas';
+import { sortCrewByTiebreaker } from './utils';
 
 interface IDataRequest {
 	markups?: TMarkupMethod[];
@@ -188,7 +189,6 @@ export const RosterPresenter = (props: RosterPresenterProps) => {
 					pinnedId={session.pinnedId ?? ''}
 					setRequests={setPresenterRequests}
 				/>
-				{/* Crew picker goes here */}
 				<RosterOptions
 					session={session}
 					setSession={setSession}
@@ -350,8 +350,13 @@ export const RosterPresenter = (props: RosterPresenterProps) => {
 	function sortByIndex(a: IEssentialData, b: IEssentialData, sortDirection: TSortDirection): number {
 		const aIndex: number = (session.filters.selected_ids ?? []).indexOf(a.id);
 		const bIndex: number = (session.filters.selected_ids ?? []).indexOf(b.id);
-		if (sortDirection === 'descending')
-			return bIndex - aIndex;
+		if (aIndex === -1 && bIndex === -1)
+			return sortCrewByTiebreaker(a as CrewMember, b as CrewMember);
+		else if (aIndex === -1)
+			return 1;
+		else if (bIndex === -1)
+			return -1;
+		if (sortDirection === 'descending') return bIndex - aIndex;
 		return aIndex - bIndex;
 	}
 

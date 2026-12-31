@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
+	Icon,
 	Label,
 	Popup,
 	Table
@@ -90,7 +91,7 @@ const CrewDesktopCell = (props: CrewCellProps) => {
 			className='sticky rare desktop'
 			style={style}
 		>
-			{pinned && <Label corner='right' icon='pin' style={{ borderColor }} />}
+			{pinned && <PinLabel rarity={crew.max_rarity} />}
 			<div style={{ display: 'flex', columnGap: '1em', alignItems: 'center' }}>
 				<div>
 					<CrewTarget targetGroup='rosterPresenter' inputItem={crew}>
@@ -130,7 +131,7 @@ const CrewAvatarCell = (props: CrewCellProps) => {
 			className='sticky rare mobile'
 			style={style}
 		>
-			{pinned && <Label corner='right' style={{ borderColor }} />}
+			{pinned && <PinLabel rarity={crew.max_rarity} />}
 			<Popup
 				content={renderContent()}
 				trigger={renderTrigger()}
@@ -174,5 +175,22 @@ const CrewName = (props: CrewCellProps) => {
 				</div>
 			)}
 		</div>
+	);
+};
+
+type PinLabelProps = {
+	rarity: number;
+};
+
+const PinLabel = (props: PinLabelProps) => {
+	const { rarity } = props;
+	const borderColor: string = CONFIG.RARITIES[rarity].color;
+	return (
+		<Label
+			corner='right'
+			style={{ borderColor }}
+		>
+			<Icon name='pin' color='black' />
+		</Label>
 	);
 };
