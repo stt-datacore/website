@@ -40,7 +40,7 @@ export const TableLayout = (props: TableLayoutProps) => {
 					totalPages: 0
 				}}
 			/>
-			<CrewHoverStat targetGroup='beholdsPage' />
+			<CrewHoverStat targetGroup='rosterPresenter' />
 		</React.Fragment>
 	);
 };

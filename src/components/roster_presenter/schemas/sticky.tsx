@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
+	Label,
 	Popup,
 	Table
 } from 'semantic-ui-react';
@@ -16,26 +17,36 @@ import { IColumnSchemas, IDefinedSchemas } from '../model';
 
 const StickyColumns: IColumnSchemas = {
 	/* Crew [Desktop] */
-	'_sticky_desktop_crew': ({ id, t }) => {
+	'_sticky_desktop_crew': ({ id, t, f, pinnedId }) => {
 		const title: string = t('base.crew');
 		return {
 			id,
 			title,
 			className: 'sticky desktop',
 			sortField: { id: 'name', title, stringValue: true },
-			renderComplexCell: (datum) => <CrewDesktopCell crew={datum as CrewMember} />,
+			renderComplexCell: (datum) => (
+				<CrewDesktopCell
+					crew={datum as CrewMember}
+					pinned={!!f.pin_mode && datum.id === pinnedId}
+				/>
+			),
 			exports: []
 		};
 	},
 	/* Avatar [Mobile] */
-	'_sticky_mobile_avatar': ({ id }) => {
+	'_sticky_mobile_avatar': ({ id, f, pinnedId }) => {
 		const title: string = '';
 		return {
 			id,
 			title,
 			align: 'center',
 			className: 'sticky mobile',
-			renderComplexCell: (datum) => <CrewAvatarCell crew={datum as CrewMember} />,
+			renderComplexCell: (datum) => (
+				<CrewAvatarCell
+					crew={datum as CrewMember}
+					pinned={!!f.pin_mode && datum.id === pinnedId}
+				/>
+			),
 			exports: []
 		};
 	},
@@ -59,12 +70,13 @@ export const StickySchemas: IDefinedSchemas = {
 
 type CrewCellProps = {
 	crew: CrewMember;
+	pinned?: boolean;
 };
 
 const CrewDesktopCell = (props: CrewCellProps) => {
 	const globalContext = React.useContext(GlobalContext);
 	const { playerData } = globalContext.player;
-	const { crew } = props;
+	const { crew, pinned } = props;
 
 	const borderColor: string = CONFIG.RARITIES[crew.max_rarity].color;
 	const gradientRGB: string = CONFIG.RARITIES[crew.max_rarity].rgb.replace(', 1)', ', 0.1)');
@@ -78,11 +90,12 @@ const CrewDesktopCell = (props: CrewCellProps) => {
 			className='sticky rare desktop'
 			style={style}
 		>
+			{pinned && <Label corner='right' icon='pin' style={{ borderColor }} />}
 			<div style={{ display: 'flex', columnGap: '1em', alignItems: 'center' }}>
 				<div>
-					{/* <CrewTarget targetGroup='beholdsPage' inputItem={crew}> */}
+					<CrewTarget targetGroup='rosterPresenter' inputItem={crew}>
 						<img width={48} src={`${process.env.VITE_ASSETS_URL}${crew.imageUrlPortrait}`} />
-					{/* </CrewTarget> */}
+					</CrewTarget>
 				</div>
 				<div>
 					<div>
@@ -102,7 +115,7 @@ const CrewDesktopCell = (props: CrewCellProps) => {
 };
 
 const CrewAvatarCell = (props: CrewCellProps) => {
-	const { crew } = props;
+	const { crew, pinned } = props;
 
 	const borderColor: string = CONFIG.RARITIES[crew.max_rarity].color;
 	const gradientRGB: string = CONFIG.RARITIES[crew.max_rarity].rgb.replace(', 1)', ', 0.1)');
@@ -117,6 +130,7 @@ const CrewAvatarCell = (props: CrewCellProps) => {
 			className='sticky rare mobile'
 			style={style}
 		>
+			{pinned && <Label corner='right' style={{ borderColor }} />}
 			<Popup
 				content={renderContent()}
 				trigger={renderTrigger()}

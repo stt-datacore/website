@@ -23,6 +23,7 @@ export interface IPresenterSession {
 	controls: string[];
 	sortDirection: TSortDirection;
 	page: number;
+	pinnedId?: number | '';
 }
 
 /** Session variables that trigger updates to the presenter */
@@ -32,10 +33,12 @@ export interface IPresenterRequests {
 	filters?: IRosterFilters;
 	controls?: string[];
 	sortDirection?: TSortDirection;
+	pinnedId?: number | '';
 }
 
 export interface IRosterFilters {
 	selected_ids?: number[];
+	pin_mode?: boolean;
 	variant?: string;
 }
 
@@ -88,6 +91,7 @@ export interface ISchemaContext {
 	t: TranslateMethod;
 	f: IRosterFilters;
 	setF: (f: IRosterFilters) => void;
+	pinnedId: number | '';
 }
 
 export interface IColumnSchemas {

@@ -2,24 +2,26 @@ import React from 'react';
 import {
 	Button,
 	Checkbox,
+	Dropdown,
+	DropdownItemProps,
 	Form,
 	Icon,
 	Image,
-	Input,
 	Label,
 	Rating
 } from 'semantic-ui-react';
 
-import { CrewMember } from '../../../model/crew';
-import { GlobalContext } from '../../../context/globalcontext';
+import { CrewMember } from '../../model/crew';
+import { GlobalContext } from '../../context/globalcontext';
 
-import { RarityFilter } from '../../crewtables/commonoptions';
+import { RarityFilter } from '../crewtables/commonoptions';
 
-import { IDataGridSetup, IDataPickerState, IEssentialData } from '../model';
-import { DataPicker } from '../datapicker';
+import { IDataGridSetup, IDataPickerState, IEssentialData } from '../dataset_presenters/model';
+import { DataPicker } from '../dataset_presenters/datapicker';
+import { standardize } from '../dataset_presenters/utils';
+import { crewMatchesVariantFilter, VariantFilter } from '../dataset_presenters/options/variantfilter';
 
-import { crewMatchesVariantFilter, VariantFilter } from './variantfilter';
-import { standardize } from '../utils';
+import { IPresenterRequests, IRosterFilters } from './model';
 
 interface ICrewPickerFilters {
 	rarity: number[];
@@ -33,32 +35,50 @@ const DEFAULT_FILTERS: ICrewPickerFilters = {
 
 type CrewPickerProps = {
 	rosterCrew: CrewMember[];
-	selectedIds: number[];
-	setSelectedIds: (selectedIds: number[]) => void;
+	filters: IRosterFilters;
+	pinnedId: number | '';
+	setRequests: (requests: IPresenterRequests) => void;
 };
 
 export const CrewPicker = (props: CrewPickerProps) => {
 	const globalContext = React.useContext(GlobalContext);
 	const { t } = globalContext.localized;
-	const { rosterCrew, selectedIds, setSelectedIds } = props;
+	const { rosterCrew, filters, pinnedId, setRequests } = props;
 
 	const [modalIsOpen, setModalIsOpen] = React.useState<boolean>(false);
 
+	const selectedIds: number[] = filters.selected_ids ?? [];
+	const pinMode: boolean = !!filters.pin_mode;
+
 	return (
 		<React.Fragment>
-			{renderPickerTrigger()}
+			<Form>
+				<Form.Group inline className='centerOnWrap'>
+					<Form.Field>
+						{renderFilterButtons()}
+					</Form.Field>
+					{pinMode && selectedIds.length > 0 && (
+						<PinnedCrewPicker
+							rosterCrew={rosterCrew}
+							selectedIds={filters.selected_ids ?? []}
+							value={pinnedId ?? ''}
+							setValue={updatePinnedId}
+						/>
+					)}
+				</Form.Group>
+			</Form>
 			{modalIsOpen && (
 				<CrewPickerModal
 					rosterCrew={rosterCrew}
 					selectedIds={selectedIds}
-					setSelectedIds={setSelectedIds}
+					setSelectedIds={updateSelectedIds}
 					dismissModal={() => setModalIsOpen(false)}
 				/>
 			)}
 		</React.Fragment>
 	);
 
-	function renderPickerTrigger(fluid: boolean = true): React.ReactNode {
+	function renderFilterButtons(): React.ReactNode {
 		let text: string = 'Select crew';
 		if (selectedIds.length > 0) text = `${selectedIds.length} crew selected`;
 		return (
@@ -67,43 +87,52 @@ export const CrewPicker = (props: CrewPickerProps) => {
 					onClick={() => setModalIsOpen(true)}
 				>
 					<Icon name='add user' color={selectedIds.length > 0 ? 'blue' : undefined} />
-					{text}
+					<span style={{ fontSize: '1.1em', padding: '0 1em' }}>
+						{text}
+					</span>
+				</Button>
+				<Button	/* Only show selected crew */
+					title='Only show selected crew'
+					onClick={() => updatePinMode(!pinMode)}
+					icon
+				>
+					<Icon name='eye' color={!pinMode ? 'blue' : undefined} fitted />
 				</Button>
 				{selectedIds.length > 0 && (
-					<React.Fragment>
-						{/* <Button
-							title='Only show selected crew'
-							icon
-						>
-							<Icon name='eye' color='blue' fitted />
-						</Button> */}
-						<Button /* Clear selections */
-							onClick={() => setSelectedIds([])}
-							title='Clear selections'
-							icon
-						>
-							<Icon name='x' color='red' fitted />
-						</Button>
-					</React.Fragment>
+					<Button /* Clear selections */
+						title='Clear selections'
+						onClick={() => updateSelectedIds([])}
+						icon
+					>
+						<Icon name='x' color='red' fitted />
+					</Button>
 				)}
 			</Button.Group>
 		);
 	}
 
-	function renderPickerTriggerInput(fluid: boolean = true): React.ReactNode {
-		let text: string = 'Select crew';
-		if (selectedIds.length > 0) text = 'Search for additional crew';
-		return (
-			<Input	/* Select crew */
-				iconPosition='left'
-				placeholder={text}
-				onClick={() => setModalIsOpen(true)}
-				fluid={fluid}
-			>
-				<input />
-				<Icon name='search' />
-			</Input>
-		);
+	function updateSelectedIds(selectedIds: number[]): void {
+		setRequests({
+			filters: {
+				...filters,
+				selected_ids: selectedIds
+			},
+			pinnedId: selectedIds.length === 0 ? '' : pinnedId
+		});
+	}
+
+	function updatePinMode(pinMode: boolean): void {
+		setRequests({
+			filters: {
+				...filters,
+				pin_mode: pinMode
+			},
+			pinnedId: !pinMode ? '' : pinnedId
+		});
+	}
+
+	function updatePinnedId(pinnedId: number | ''): void {
+		setRequests({ pinnedId: pinnedId });
 	}
 };
 
@@ -328,3 +357,55 @@ const CrewPickerOptions = (props: CrewPickerOptionsProps) => {
 		</Form>
 	);
 };
+
+type PinnedCrewPickerProps = {
+	rosterCrew: CrewMember[];
+	selectedIds: number[];
+	value: number | '';
+	setValue: (value: number | '') => void;
+};
+
+const PinnedCrewPicker = (props: PinnedCrewPickerProps) => {
+	const { rosterCrew, selectedIds, value, setValue } = props;
+
+	const filterOptions = React.useMemo<DropdownItemProps[]>(() => {
+		const options: DropdownItemProps[] = [
+			{	/* None */
+				key: 'none',
+				value: '',
+				text: 'None'
+			}
+		];
+		rosterCrew.filter(crew =>
+			selectedIds.includes(crew.id)
+		).sort((a, b) =>
+			a.name.localeCompare(b.name)
+		).forEach(crew => {
+			options.push({
+				key: crew.id,
+				value: crew.id,
+				text: crew.name
+			});
+		});
+		return options;
+	}, [selectedIds]);
+
+	return (
+		<Dropdown /* Pin crew */
+			placeholder='Pin crew'
+			control={Dropdown}
+			search
+			selection
+			clearable
+			lazyLoad
+			options={filterOptions}
+			value={value}
+			onChange={(e, { value }) => setValue(value as number)}
+		/>
+	);
+};
+
+export function crewMatchesSelectedIds(crew: CrewMember, selectedIds: number[], pinMode: boolean): boolean {
+	if (pinMode) return true;
+	return selectedIds.includes(crew.id);
+}

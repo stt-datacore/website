@@ -20,6 +20,7 @@ import { SkillBuffNote } from '../item_presenters/crew_skills';
 import { IActivatedInstances, IPresenterRequests, IPresenterSession, IPresenterData, IRosterFilters, ISortFieldInstance, TBuffType, TMarkupMethod } from './model';
 import { GridLayout } from './layouts/grid';
 import { TableLayout } from './layouts/table';
+import { CrewPicker } from './crewpicker';
 import { RosterOptions } from './options';
 import { useSchemas } from './useschemas';
 
@@ -36,6 +37,8 @@ const defaultInstances: IActivatedInstances = {
 	filters: [],
 	controls: []
 };
+
+const ITEMS_PER_PAGE: number = 12;
 
 type RosterPresenterProps = {
 	roster: IPresenterData;
@@ -89,15 +92,14 @@ export const RosterPresenter = (props: RosterPresenterProps) => {
 			sortField: session.sortField,
 			filters: session.filters,
 			controls: session.controls,
-			sortDirection: session.sortDirection
+			sortDirection: session.sortDirection,
+			pinnedId: session.pinnedId
 		});
 	}, []);
 
 	React.useEffect(() => {
 		const updatedSession: IPresenterSession = {...session, ...presenterRequests};
 		prepareInstances(updatedSession).then(({ instances: updatedInstances, markups }) => {
-			setActivated(updatedInstances);
-			setSession(updatedSession);
 			// Trigger preparation of data when changing markups, sort, and/or filters
 			if (markups.length > 0 || presenterRequests.sortField || presenterRequests.filters) {
 				const updatedDataRequest: IDataRequest = {};
@@ -117,21 +119,24 @@ export const RosterPresenter = (props: RosterPresenterProps) => {
 				}
 				setDataRequest(updatedDataRequest);
 			}
+			else if (presenterRequests.pinnedId !== undefined) {
+				validatePin(updatedSession);
+			}
+			setActivated(updatedInstances);
+			setSession(updatedSession);
 		});
 	}, [presenterRequests]);
 
 	React.useEffect(() => {
 		if (!dataRequest) return;
-		// Bypass preparer if no crew selected
-		//	Pending requests will be processed when selections are made
-		// if (!session.filters.selected_ids || session.filters.selected_ids.length === 0) return;
 		setIsLoading(true);
 		// Bypass preparers depending on request
 		const bypassMarkup: boolean = !dataRequest.markups;
 		const bypassFilter: boolean = bypassMarkup && !dataRequest.filters;
 		// Reuse markable data if available; otherwise initialize markable data from source dataset
 		prepareMarkableData(markableData ?? roster.data, bypassMarkup).then(markableData => {
-			prepareSortableData(markableData, bypassFilter).then(sortableData => {
+			// Reuse sortable data if no changes to filters; otherwise apply filters to markable data
+			prepareSortableData(bypassFilter ? sortableData : markableData, bypassFilter).then(sortableData => {
 				let sortField: ISortFieldInstance = dataRequest.sortField ?? activated.sortField;
 				// Specify customSort for default sort here as sortByIndex requires current state of selectedIds
 				if (sortField.id === '') sortField.customSort = sortByIndex;
@@ -143,34 +148,47 @@ export const RosterPresenter = (props: RosterPresenterProps) => {
 					setDataRequest(undefined);
 					setMarkableData(markableData);
 					setSortableData(sortedData);
-					setSession({...session, page: 1});
+					let page: number = 1;
+					if (session.pinnedId !== undefined) {
+						validatePin(session, sortedData);
+						page = session.pinnedId !== '' ? session.page : 1;
+					}
+					setSession({...session, page});
 				});
 			});
 		});
 	}, [dataRequest]);
 
+	const pagedData = React.useMemo<CrewMember[]>(() => {
+		return sortableData.slice(ITEMS_PER_PAGE * (session.page - 1), ITEMS_PER_PAGE * session.page);
+	}, [sortableData, session.page]);
+
 	React.useEffect(() => {
 		setIsLoading(false);
-	}, [sortableData]);
+	}, [pagedData]);
 
 	// Hack to observe behold picker selections
 	React.useEffect(() => {
-		// if (!session.filters.selected_ids || session.filters.selected_ids.length === 0)
-			updateFilters({ selected_ids: session.filters.selected_ids });
+		updateFilters({ selected_ids: session.filters.selected_ids });
 	}, [session.filters.selected_ids]);
 
 	// Scroll here when paginating
 	const topAnchor = React.useRef<HTMLDivElement>(null);
 
-	// Pagination
-	const itemsPerPage: number = 12;
-	const totalPages: number = Math.ceil(sortableData.length / itemsPerPage);
-	const pagedData: CrewMember[] = sortableData.slice(itemsPerPage * (session.page - 1), itemsPerPage * session.page);
+	const totalPages: number = Math.ceil(sortableData.length / ITEMS_PER_PAGE);
 
 	return (
 		<React.Fragment>
 			<div ref={topAnchor} />
 			<div style={{ marginTop: '1em' }}>
+				{/* Searchable query box goes here */}
+				<CrewPicker
+					rosterCrew={roster.data}
+					filters={session.filters}
+					pinnedId={session.pinnedId ?? ''}
+					setRequests={setPresenterRequests}
+				/>
+				{/* Crew picker goes here */}
 				<RosterOptions
 					session={session}
 					setSession={setSession}
@@ -207,7 +225,7 @@ export const RosterPresenter = (props: RosterPresenterProps) => {
 									totalPages={totalPages}
 									activePage={session.page}
 									onPageChange={(e, { activePage }) => {
-										setSession({...session, page: activePage as number});
+										setSession({...session, page: activePage as number, pinnedId: ''});
 										scrollToAnchor();
 									}}
 									boundaryRange={1}
@@ -312,6 +330,21 @@ export const RosterPresenter = (props: RosterPresenterProps) => {
 
 	function updateFilters(filters: IRosterFilters): void {
 		setPresenterRequests({ filters: {...session.filters, ...filters} });
+	}
+
+	function validatePin(session: IPresenterSession, sortedData?: CrewMember[]): void {
+		let page: number = session.page;
+		let pinnedId: number | '' = session.pinnedId ?? '';
+		if ((session.filters.selected_ids ?? []).length === 0) pinnedId = '';
+		if (pinnedId !== '') {
+			const index: number = (sortedData ?? sortableData).findIndex(crew => crew.id === pinnedId);
+			if (index >= 0)
+				page = Math.floor(index / ITEMS_PER_PAGE) + 1;
+			else
+				pinnedId = '';
+		}
+		session.page = page;
+		session.pinnedId = pinnedId;
 	}
 
 	function sortByIndex(a: IEssentialData, b: IEssentialData, sortDirection: TSortDirection): number {

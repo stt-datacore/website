@@ -67,6 +67,7 @@ export const GridLayout = (props: GridLayoutProps) => {
 			<CardCrew
 				key={crew.id}
 				crew={crew}
+				selectedIds={session.filters.selected_ids ?? []}
 				dismissCrew={dismissCrew}
 			/>
 		);
@@ -75,13 +76,14 @@ export const GridLayout = (props: GridLayoutProps) => {
 
 type CardCrewProps = {
 	crew: CrewMember;
+	selectedIds: number[];
 	dismissCrew: (crewId: number) => void;
 };
 
 const CardCrew = (props: CardCrewProps) => {
 	const globalContext = React.useContext(GlobalContext);
 	const { t } = globalContext.localized;
-	const { crew, dismissCrew } = props;
+	const { crew, selectedIds, dismissCrew } = props;
 
 	const borderColor: string = CONFIG.RARITIES[crew.max_rarity].color;
 	const gradientRGB: string = CONFIG.RARITIES[crew.max_rarity].rgb.replace(', 1)', ', 0.1)');
@@ -92,9 +94,11 @@ const CardCrew = (props: CardCrewProps) => {
 
 	return (
 		<Card fluid style={style}>
-			<Label as='a' corner='right' onClick={() => dismissCrew(crew.id)}>
-				<Icon name='x' color='red' style={{ cursor: 'pointer' }} />
-			</Label>
+			{selectedIds.includes(crew.id) && (
+				<Label as='a' corner='right' onClick={() => dismissCrew(crew.id)}>
+					<Icon name='x' color='red' style={{ cursor: 'pointer' }} />
+				</Label>
+			)}
 			<Card.Content>
 				<Image src={`${process.env.VITE_ASSETS_URL}${crew.imageUrlFullBody}`} floated='right' size='small' />
 				<Card.Header>

@@ -49,7 +49,8 @@ export function useSchemas(
 				g: globalContext,
 				t: globalContext.localized.t,
 				f: session.filters,
-				setF: (filters: IRosterFilters) => setRequests({ filters: {...session.filters, ...filters} })
+				setF: (filters: IRosterFilters) => setRequests({ filters: {...session.filters, ...filters} }),
+				pinnedId: session.pinnedId ?? ''
 			};
 			const { instances, demands } = getInstances(session, context);
 			processDemands(demands, context).then(result => {

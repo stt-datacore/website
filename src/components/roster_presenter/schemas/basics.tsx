@@ -9,8 +9,8 @@ import { gradeToColor, numberToGrade, printPortalStatus } from '../../../utils/c
 
 import { printFancyPortal } from '../../base/utils';
 import { renderCabColumn } from '../../crewtables/views/base';
-import { CrewPicker } from '../../dataset_presenters/options/crewpicker';
 import { printAM, printChrons, printCredits } from '../../retrieval/context';
+import { crewMatchesSelectedIds } from '../crewpicker';
 
 import { IColumnSchemas, IControlSchemas, IDefinedSchemas, IFilterSchemas, ISchemaContext, ISortFieldSchemas } from '../model';
 import { sortCrewByTiebreaker } from '../utils';
@@ -297,33 +297,13 @@ const BasicFilters: IFilterSchemas = {
 		const { id } = context;
 		return {
 			id,
-			crewMatches: (crew, filters) => (filters.selected_ids ?? []).includes(crew.id)
+			crewMatches: (crew, filters) => crewMatchesSelectedIds(crew, filters.selected_ids ?? [], !!filters.pin_mode)
 		};
 	}
 };
 
 const BasicControls: IControlSchemas = {
-	'crew_picker': (context) => {
-		const { id, g, t } = context;
-		const { playerData } = g.player;
-		const title: string = 'Crew';
-		return {
-			id,
-			title,
-			renderControl: (filters, setFilters) => {
-				return (
-					<CrewPicker
-						// rosterCrew={playerData ? playerData.player.character.crew : g.core.crew}
-						rosterCrew={g.core.crew}
-						selectedIds={filters.selected_ids ?? []}
-						setSelectedIds={(selectedIds) =>
-							setFilters({ selected_ids: selectedIds })
-						}
-					/>
-				);
-			}
-		};
-	}
+
 };
 
 export const BasicSchemas: IDefinedSchemas = {
