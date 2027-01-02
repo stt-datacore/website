@@ -1,4 +1,4 @@
-import { PlayerCrew, Reward } from './player';
+import { PlayerCrew, Reward, Setup } from './player';
 import { Icon } from './game-elements';
 import { Ship, ShipAction } from "./ship";
 
@@ -163,6 +163,7 @@ export interface BossBattle {
 	chainIndex: number;
 	chain: Chain;
 	description: string;	// Boss, Difficulty
+	setup?: Setup;
 };
 
 export interface Chain {

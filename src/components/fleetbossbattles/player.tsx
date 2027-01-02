@@ -193,7 +193,8 @@ const BossBattleSpotter = (props: BossBattleSpotterProps) => {
 				traits: status.combo.traits,
 				nodes: status.combo.nodes
 			},
-			description: describeBoss(bossGroups, status)
+			description: describeBoss(bossGroups, status),
+			setup: status.setup
 		};
 		setBossBattle({...bossBattle});
 

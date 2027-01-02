@@ -140,11 +140,11 @@ const CrewChecklist = (props: CrewChecklistProps) => {
 	}
 
 	function renderSlottedCrew() {
-		const currStatus = globalContext.player.ephemeral?.fleetBossBattlesRoot?.statuses?.find(boss => bossBattle.bossGroup === boss.group && bossBattle.difficultyId === boss.difficulty_id);
+		const currSetup = bossBattle?.setup ?? globalContext.player.ephemeral?.fleetBossBattlesRoot?.statuses?.find(boss => bossBattle.id === boss.id)?.setup;
 		let slotted = [] as BossCrew[];
 		const slotcode = [] as React.ReactNode[];
-		if (currStatus?.setup?.slots?.length) {
-			slotted = currStatus.setup.slots.map(slot => globalContext.player.playerData?.player.character.crew.find(bc => bc.id === slot)).filter(f => f !== undefined).map(c1 => bossCrew.find(c2 => c1.symbol === c2.symbol)).filter(f => !!f).filter(f => !!f?.id && !selectedIds.has(f.id) && !filteredIds.has(f.id));
+		if (currSetup) {
+			slotted = currSetup.slots.map(slot => globalContext.player.playerData?.player.character.crew.find(bc => bc.id === slot)).filter(f => f !== undefined).map(c1 => bossCrew.find(c2 => c1.symbol === c2.symbol)).filter(f => !!f).filter(f => !!f?.id && !selectedIds.has(f.id) && !filteredIds.has(f.id));
 		}
 		if (slotted?.length) {
 			slotcode.push(<React.Fragment>
