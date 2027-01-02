@@ -676,6 +676,7 @@
         "alert_no_solution": "Aucune solution possible trouvée pour ce nodule. Vous devrez peut-être modifier vos filtres, revérifier vos traits résolus ou réinitialiser la liste des tentatives d'équipiers.",
         "attempted": {
             "clipboard": "Copier la tentative des équipiers dans le presse-papier",
+            "mark_staffed_crew": "Marquer les équipers comme ayant tenté",
             "title": "Gardez une trace des membres des équipiers qui ont été jugés pour cette chaîne combo."
         },
         "cab": {
@@ -878,7 +879,7 @@
             "crew": "{{base.crew}}",
             "date": "{{base.date}}",
             "player": "Joueur",
-            "total": "Nombre total des équiipers"
+            "total": "Nombre total des équipers"
         },
         "description": "Voir les détails sur les joueurs qui ont été les premiers à maximiser un équipier",
         "group_by_player": "Regrouper par joueur"
@@ -1219,6 +1220,7 @@
         "type": "Type",
         "uncheck_all": "Décochez tout",
         "unselect_all": "Tout désélectionner",
+        "view_details": "Voir les détails...",
         "view_object_graph": "Afficher le graphe d'objets",
         "view_options": "Voir les options",
         "viewing_stats_for_x": "Affichage des statistiques pour {{x}}",

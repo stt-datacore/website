@@ -91,7 +91,13 @@ export function EventInfoModal(props: EventInfoModalProps) {
 
 	let panes;
 	if (hasDetails && eventData) {
-		panes = eventInfoPanes.concat(leaderboardPane);
+		if (leaderboard?.length) {
+			panes = eventInfoPanes.concat(leaderboardPane);
+		}
+		else {
+			panes = eventInfoPanes;
+		}
+
 	} else {
 		panes = leaderboardPane;
 	}

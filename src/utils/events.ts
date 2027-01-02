@@ -17,6 +17,7 @@ export function getEventData(activeEvent: GameEvent, allCrew: CrewMember[], allS
 	const result: IEventData = {
 		symbol: activeEvent.symbol,
 		name: activeEvent.name,
+		instance_id: activeEvent.instance_id,
 		description: activeEvent.description,
 		bonus_text: activeEvent.bonus_text,
 		content_types: activeEvent.content_types,

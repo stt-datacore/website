@@ -88,6 +88,9 @@ const CrewChecklist = (props: CrewChecklistProps) => {
 						<Icon name='search' />
 					</Input>
 				</div>
+				<div style={{ display: 'flex', flexWrap: 'wrap', gap: '.5em', alignItems: 'center', marginTop: '0.5em' }}>
+					{renderSlottedCrew()}
+				</div>
 			</Segment>
 			{attemptedCrew.length > 0 && (
 				<Popup
@@ -132,6 +135,35 @@ const CrewChecklist = (props: CrewChecklistProps) => {
 						</Label>
 					);
 				})}
+			</React.Fragment>
+		);
+	}
+
+	function renderSlottedCrew() {
+		const currSetup = bossBattle?.setup ?? globalContext.player.ephemeral?.fleetBossBattlesRoot?.statuses?.find(boss => bossBattle.id === boss.id)?.setup;
+		let slotted = [] as BossCrew[];
+		const slotcode = [] as React.ReactNode[];
+		if (currSetup) {
+			slotted = currSetup.slots.map(slot => globalContext.player.playerData?.player.character.crew.find(bc => bc.id === slot)).filter(f => f !== undefined).map(c1 => bossCrew.find(c2 => c1.symbol === c2.symbol)).filter(f => !!f).filter(f => !!f?.id && !selectedIds.has(f.id) && !filteredIds.has(f.id));
+		}
+		if (slotted?.length) {
+			slotcode.push(<React.Fragment>
+				<div className='ui label' key={`mark_slotted_crew_attempted`}>{t('fbb.attempted.mark_staffed_crew{{:}}')}</div>
+			</React.Fragment>);
+
+			slotted.forEach((crew) => {
+				slotcode.push(
+					<Label key={crew.id + "_slotted"} style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center' }}>
+						<Image spaced='right' src={`${process.env.VITE_ASSETS_URL}${crew.imageUrlPortrait}`} />
+						{crew.name}
+						<Icon style={{marginLeft: '0.5rem', cursor: 'pointer'}} name='add' onClick={() => handleSelectedIds(new Set([crew.id, ... selectedIds]))} />
+					</Label>
+				);
+			});
+		}
+		return (
+			<React.Fragment>
+				{slotcode}
 			</React.Fragment>
 		);
 	}

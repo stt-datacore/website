@@ -668,6 +668,7 @@
         "alert_no_solution": "Für diesen Knoten wurden keine möglichen Lösungen gefunden. Möglicherweise müssen Sie Ihre Filter ändern, Ihre gelösten Merkmale noch einmal überprüfen oder die Liste der versuchten Crew zurücksetzen.",
         "attempted": {
             "clipboard": "Kopiere versuchten Crew in die Zwischenablage",
+            "mark_staffed_crew": "Crew als versucht markieren",
             "title": "Behalte den Überblick über Crewmitglieder, die für diese Combo-Kette versucht wurden."
         },
         "cab": {
@@ -1209,6 +1210,7 @@
         "type": "Typ",
         "uncheck_all": "Deaktivieren Sie alle",
         "unselect_all": "Auswahl aufheben",
+        "view_details": "Details anzeigen...",
         "view_object_graph": "Objektgraph anzeigen",
         "view_options": "Optionen anzeigen",
         "viewing_stats_for_x": "Statistiken für {{x}} anzeigen",
